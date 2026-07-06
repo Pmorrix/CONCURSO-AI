@@ -725,13 +725,13 @@ MonoBehaviour:
   sprintChance: 0.1
   jumpChance: 0.2
   obstacleCheckDistance: 2.2
-  wallAvoidanceDistance: 2.4
+  wallAvoidanceDistance: 2.7
   lowObstacleHeight: 0.45
   highObstacleHeight: 1.35
   obstacleJumpDistance: 1.5
   obstacleJumpCooldown: 0.8
-  sideProbeAngle: 35
-  moveInputSharpness: 10
+  sideProbeAngle: 42
+  moveInputSharpness: 7.5
   stuckCheckInterval: 0.6
   stuckMinMoveDistance: 0.35
   stuckRecoveryDuration: 1.4
@@ -758,17 +758,27 @@ MonoBehaviour:
   rearThreatMaxLookInputPerFrame: 0.04
   rearThreatLookInputSharpness: 12
   rearThreatAimNoiseMultiplier: 0.15
-  lowHealthSeekRatio: 0.3
+  lowHealthSeekRatio: 0.45
+  emergencyHealthSeekRatio: 0.35
+  emergencyHealthPickupScanRadius: 30
   postCombatHealRatio: 0.45
   postCombatHealDuration: 8
   healthPickupScanInterval: 1
-  healthPickupDiscoveryRadius: 20
-  healthPickupDiscoveryAngle: 110
-  healthPickupNearbyAwarenessDistance: 3
+  healthPickupDiscoveryRadius: 28
+  healthPickupDiscoveryAngle: 170
+  healthPickupNearbyAwarenessDistance: 6
   healthPickupReachDistance: 0.6
   duplicateHealthMemoryDistance: 1.5
-  healthMemorySkipChance: 0.12
+  healthMemorySkipChance: 0.02
   healthPickupSelectionNoise: 2.5
+  opportunisticHealthPickupRatio: 0.85
+  opportunisticHealthPickupRadius: 4.5
+  healthPickupCommitDistance: 2.2
+  criticalRetreatHealthRatio: 0.28
+  criticalRetreatDuration: 2.75
+  criticalRetreatThreatDistance: 24
+  criticalRetreatCooldown: 1.4
+  criticalRetreatStrafe: 0.65
   pursueCtfObjective: 1
   sprintToCtfObjective: 1
   objectiveScanInterval: 0.5
@@ -786,24 +796,29 @@ MonoBehaviour:
   objectiveHesitationIntervalMax: 8
   objectiveHesitationDurationMin: 0.18
   objectiveHesitationDurationMax: 0.45
+  flagCarrierCombatThreatDistance: 12
+  flagCarrierTurretThreatDistance: 18
+  flagCarrierEvasionThreatDistance: 16
+  flagCarrierCriticalHealthRatio: 0.35
+  flagCarrierEvasionStrafe: 0.55
   pathRepathInterval: 0.45
   pathCornerReachDistance: 1.1
-  pathCornerSmoothingDistance: 1.6
-  pathCornerSmoothingOffset: 0.75
+  pathCornerSmoothingDistance: 2.1
+  pathCornerSmoothingOffset: 0.95
   navMeshSampleDistance: 3
-  navMeshEdgeAvoidanceDistance: 1.25
-  navMeshEdgeAvoidanceStrength: 0.38
+  navMeshEdgeAvoidanceDistance: 1.55
+  navMeshEdgeAvoidanceStrength: 0.44
   wanderPointMinDistance: 6
   wanderPointMaxDistance: 16
   wanderDestinationReachDistance: 2
-  traversalStrafeChance: 0.7
-  traversalStrafeInputMin: 0.08
-  traversalStrafeInputMax: 0.22
+  traversalStrafeChance: 0.62
+  traversalStrafeInputMin: 0.06
+  traversalStrafeInputMax: 0.18
   traversalStrafeIntervalMin: 1.2
   traversalStrafeIntervalMax: 3
   traversalStrafeDurationMin: 0.45
   traversalStrafeDurationMax: 1.25
-  traversalWallBiasChance: 0.22
+  traversalWallBiasChance: 0.12
   sprintBurstDurationMin: 1.4
   sprintBurstDurationMax: 3.2
   impatientJumpCooldownMin: 4.5
@@ -811,18 +826,18 @@ MonoBehaviour:
   turretReactionTime: 0.14
   turretFirstDetectionTimeMin: 0.25
   turretFirstDetectionTimeMax: 0.55
-  turretOpeningFireTime: 3
+  turretOpeningFireTime: 2.7
   turretFireDistance: 38
   turretAimAngleToFire: 10
-  turretAimNoiseMultiplier: 0.12
-  turretSafeDistance: 32
-  turretPreferredDistance: 24
-  turretRetreatDuration: 1.6
+  turretAimNoiseMultiplier: 0.13
+  turretSafeDistance: 33
+  turretPreferredDistance: 25
+  turretRetreatDuration: 1.7
   turretDamagePressureHitCount: 2
   turretDamagePressureWindow: 1.6
-  turretDamagePressureRetreatDuration: 1.45
-  turretDamagePressureLowHealthRatio: 0.6
-  turretPriorityBias: 12
+  turretDamagePressureRetreatDuration: 1.6
+  turretDamagePressureLowHealthRatio: 0.62
+  turretPriorityBias: 11
   turretMaxLookInputPerFrame: 0.024
   turretLookInputSharpness: 12
   turretReloadAmmoRatio: 0.18
@@ -860,6 +875,11 @@ MonoBehaviour:
   combatCrouchChance: 0.08
   combatCrouchDurationMin: 0.35
   combatCrouchDurationMax: 0.8
+  targetLockFatigueDuration: 7
+  targetLockFatigueTurretDuration: 5.5
+  targetLockFatigueHighTargetDuration: 4.75
+  targetLockFatigueCooldown: 2.4
+  targetLockFatigueMinDistance: 12
   varyPersonalityPerMatch: 1
   matchVariationStrength: 0.21
 --- !u!1 &1997678542574552901
