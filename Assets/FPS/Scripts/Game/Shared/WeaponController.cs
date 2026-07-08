@@ -492,8 +492,19 @@ namespace Unity.FPS.Game
                 for (int i = 0; i < bulletsPerShotFinal; i++)
                 {
                     Vector3 shotDirection = GetShotDirectionWithinSpread(WeaponMuzzle);
+                    if (shotDirection.sqrMagnitude < 0.0001f)
+                    {
+                        shotDirection = WeaponMuzzle != null ? WeaponMuzzle.forward : transform.forward;
+                    }
+
+                    if (shotDirection.sqrMagnitude < 0.0001f)
+                    {
+                        Debug.LogWarning($"[{WeaponName}] Shot cancelled because the muzzle direction was zero.");
+                        continue;
+                    }
+
                     Debug.Log("Calling spawn bullet RPC to server!");
-                    RequestSpawnProjectileServerRpc(WeaponMuzzle.position, Quaternion.LookRotation(shotDirection));
+                    RequestSpawnProjectileServerRpc(WeaponMuzzle.position, Quaternion.LookRotation(shotDirection.normalized));
                 }
             }
             else Debug.Log("Tried to call RPC for bullet but I am not the Owner!");
@@ -625,11 +636,15 @@ namespace Unity.FPS.Game
 
         public Vector3 GetShotDirectionWithinSpread(Transform shootTransform)
         {
-            float spreadAngleRatio = BulletSpreadAngle / 180f;
-            Vector3 spreadWorldDirection = Vector3.Slerp(shootTransform.forward, UnityEngine.Random.insideUnitSphere,
+            Vector3 forward = shootTransform != null ? shootTransform.forward : transform.forward;
+            if (forward.sqrMagnitude < 0.0001f)
+                forward = Vector3.forward;
+
+            float spreadAngleRatio = Mathf.Clamp01(BulletSpreadAngle / 180f);
+            Vector3 spreadWorldDirection = Vector3.Slerp(forward.normalized, UnityEngine.Random.insideUnitSphere,
                 spreadAngleRatio);
 
-            return spreadWorldDirection;
+            return spreadWorldDirection.sqrMagnitude > 0.0001f ? spreadWorldDirection.normalized : forward.normalized;
         }
     }
 }

@@ -147,6 +147,9 @@ namespace Unity.FPS.Gameplay
             string playerTeam = targetLobbyPlayerData.Data.ContainsKey(LobbyManager.KEY_PLAYER_TEAM)
                 ? targetLobbyPlayerData.Data[LobbyManager.KEY_PLAYER_TEAM].Value : "Unassigned";
 
+            string playerName = targetLobbyPlayerData.Data.ContainsKey(LobbyManager.KEY_PLAYER_NAME)
+                ? targetLobbyPlayerData.Data[LobbyManager.KEY_PLAYER_NAME].Value : "Player";
+
             // Default target option shifts to "HumanPlayer" string format
             string prefabChoice = targetLobbyPlayerData.Data.ContainsKey(LobbyManager.KEY_PLAYER_PREFAB)
                 ? targetLobbyPlayerData.Data[LobbyManager.KEY_PLAYER_PREFAB].Value : "HumanPlayer";
@@ -191,6 +194,12 @@ namespace Unity.FPS.Gameplay
             if (networkObjectComponent != null)
             {
                 networkObjectComponent.SpawnAsPlayerObject(networkClientId, true);
+
+                if (runtimeInstance.TryGetComponent(out PlayerSettings playerSettings))
+                {
+                    playerSettings.ApplyIdentityProfileOnServer(playerName, GetTeamIndex(playerTeam));
+                }
+
                 Debug.Log($"[SPAWN] Success spawning for Client {networkClientId}!");
 
                 // --- LOG MATCH START WHEN HOST INSTANTIATES ---
@@ -204,6 +213,13 @@ namespace Unity.FPS.Gameplay
                 Debug.LogError($"[SPAWN] Prefab missing critical NetworkObject component! {spawnedObjectPrefab.name}");
                 Destroy(runtimeInstance);
             }
+        }
+
+        private int GetTeamIndex(string playerTeam)
+        {
+            if (playerTeam == "Blue") return 0;
+            if (playerTeam == "Red") return 1;
+            return -1;
         }
 
         private Transform DetermineSpawnTransform(string playerTeam)

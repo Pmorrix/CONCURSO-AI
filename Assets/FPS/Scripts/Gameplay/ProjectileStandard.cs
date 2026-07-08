@@ -74,6 +74,7 @@ namespace Unity.FPS.Gameplay
         List<Collider> m_IgnoredColliders;
 
         const QueryTriggerInteraction k_TriggerInteraction = QueryTriggerInteraction.Collide;
+        const float k_MinVelocitySqr = 0.0001f;
 
         void OnEnable()
         {
@@ -90,6 +91,10 @@ namespace Unity.FPS.Gameplay
             if (IsServer)
             {
                 m_ShootTime = Time.time;
+            }
+            else
+            {
+                InitializeVisualVelocityFromCurrentRotation();
             }
         }
 
@@ -140,6 +145,20 @@ namespace Unity.FPS.Gameplay
             }
         }
 
+        void InitializeVisualVelocityFromCurrentRotation()
+        {
+            if (Root != null)
+            {
+                m_LastRootPosition = Root.position;
+            }
+
+            Vector3 forward = transform.forward;
+            if (forward.sqrMagnitude < k_MinVelocitySqr || Speed <= 0f)
+                return;
+
+            m_Velocity = forward.normalized * Speed;
+        }
+
         void Update()
         {
             // Move
@@ -171,7 +190,10 @@ namespace Unity.FPS.Gameplay
                 transform.position += correctionThisFrame;
             }
 
-            transform.forward = m_Velocity.normalized;
+            if (m_Velocity.sqrMagnitude > k_MinVelocitySqr)
+            {
+                transform.forward = m_Velocity.normalized;
+            }
 
             if (GravityDownAcceleration > 0)
             {

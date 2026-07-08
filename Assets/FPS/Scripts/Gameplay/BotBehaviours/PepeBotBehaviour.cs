@@ -452,7 +452,10 @@ namespace Unity.FPS.Gameplay
             m_DamageFlinchUntil = Time.time + damageFlinchDuration;
             m_DamageFlinchYaw = Random.Range(-damageFlinchYaw, damageFlinchYaw);
             m_DamageFlinchPitch = Random.Range(-damageFlinchPitch, damageFlinchPitch);
-            RegisterDamageSource(source);
+            if (source != null)
+                RegisterDamageSource(source);
+            else if (Time.time >= m_DamageSourceLookUntil)
+                RegisterFallbackDamageSource();
             RegisterTurretDamagePressure(source);
             TryStartDamageContextPause(damage);
         }
@@ -511,6 +514,42 @@ namespace Unity.FPS.Gameplay
             m_TurretDamagePressureRetreatUntil = Mathf.Max(
                 m_TurretDamagePressureRetreatUntil,
                 Time.time + turretDamagePressureRetreatDuration);
+        }
+
+        private void RegisterFallbackDamageSource()
+        {
+            Actor likelySource = FindClosestHostileActor(damageSourceMaxDistance);
+            if (likelySource != null)
+                RegisterDamageSource(likelySource.gameObject);
+        }
+
+        private Actor FindClosestHostileActor(float maxDistance)
+        {
+            if (m_Eye == null)
+                return null;
+
+            Actor[] actors = FindObjectsByType<Actor>(FindObjectsSortMode.None);
+            Actor bestActor = null;
+            float bestSqrDistance = maxDistance * maxDistance;
+
+            foreach (Actor actor in actors)
+            {
+                if (actor == null || actor == m_SelfActor || IsFriendlyActor(actor))
+                    continue;
+
+                Health actorHealth = actor.GetComponent<Health>();
+                if (actorHealth != null && actorHealth.CurrentHealth.Value <= 0f)
+                    continue;
+
+                float sqrDistance = (GetTargetPoint(actor) - m_Eye.position).sqrMagnitude;
+                if (sqrDistance < bestSqrDistance)
+                {
+                    bestSqrDistance = sqrDistance;
+                    bestActor = actor;
+                }
+            }
+
+            return bestActor;
         }
 
         private void RegisterDamageSource(GameObject source)
@@ -799,6 +838,9 @@ namespace Unity.FPS.Gameplay
             {
                 return candidateSettings.TeamIndex == m_PlayerSettings.TeamIndex;
             }
+
+            if (m_PlayerSettings != null || candidateSettings != null)
+                return false;
 
             return ignoreSameAffiliation &&
                    m_SelfActor != null &&
@@ -1627,6 +1669,13 @@ namespace Unity.FPS.Gameplay
                 return;
             }
 
+            if (TryGetHostileFlagCarrierPosition(out Vector3 carrierPosition))
+            {
+                m_ObjectiveDestination = carrierPosition;
+                m_HasObjectiveDestination = true;
+                return;
+            }
+
             int enemyTeamIndex = teamIndex == 0 ? 1 : 0;
             if (TryGetFlagPosition(enemyTeamIndex, out Vector3 flagPosition))
             {
@@ -1638,6 +1687,39 @@ namespace Unity.FPS.Gameplay
         private bool IsCarryingFlag()
         {
             return m_FlagCarrierTracker != null && m_FlagCarrierTracker.IsCarryingFlag.Value;
+        }
+
+        private bool TryGetHostileFlagCarrierPosition(out Vector3 carrierPosition)
+        {
+            carrierPosition = Vector3.zero;
+
+            FlagCarrierTracker[] trackers = FindObjectsByType<FlagCarrierTracker>(FindObjectsSortMode.None);
+            float bestDistance = float.MaxValue;
+            bool found = false;
+
+            foreach (FlagCarrierTracker tracker in trackers)
+            {
+                if (tracker == null || tracker == m_FlagCarrierTracker || !tracker.IsCarryingFlag.Value)
+                    continue;
+
+                Actor carrierActor = tracker.GetComponent<Actor>();
+                if (carrierActor == null || IsFriendlyActor(carrierActor))
+                    continue;
+
+                Health carrierHealth = tracker.GetComponent<Health>();
+                if (carrierHealth != null && carrierHealth.CurrentHealth.Value <= 0f)
+                    continue;
+
+                float distance = Vector3.Distance(transform.position, tracker.transform.position);
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    carrierPosition = tracker.transform.position;
+                    found = true;
+                }
+            }
+
+            return found;
         }
 
         private bool ShouldPrioritizeFlagCarryObjective()

@@ -42,6 +42,7 @@ namespace Unity.FPS.UI
         public Toggle FramerateToggle;
 
         PlayerInputHandler m_PlayerInputsHandler;
+        PlayerCharacterController m_LocalPlayerController;
         FramerateCounter m_FramerateCounter;
 
         private InputAction m_SubmitAction;
@@ -69,6 +70,7 @@ namespace Unity.FPS.UI
                     if (player.GetComponent<NetworkObject>().IsLocalPlayer)
                     {
                         m_PlayerInputsHandler = player;
+                        m_LocalPlayerController = player.GetComponent<PlayerCharacterController>();
                         break;
                     }
                 }
@@ -83,7 +85,11 @@ namespace Unity.FPS.UI
 
             // Initialize UI values
             LookSensitivitySlider.value = m_PlayerInputsHandler.LookSensitivity;
-            LookSensitivitySlider.onValueChanged.AddListener(OnMouseSensitivityChanged);
+            LookSensitivitySlider.interactable = !IsLocalPlayerBot();
+            if (!IsLocalPlayerBot())
+            {
+                LookSensitivitySlider.onValueChanged.AddListener(OnMouseSensitivityChanged);
+            }
 
             // Load and map persistent audio levels
             float savedMaster = PlayerPrefs.GetFloat("MasterVolume", 1.0f);
@@ -129,7 +135,10 @@ namespace Unity.FPS.UI
         {
             if (m_PlayerInputsHandler == null || m_MenuAction == null) return;
 
-            m_PlayerInputsHandler.enabled = !MenuRoot.activeSelf;
+            if (!IsLocalPlayerBot())
+            {
+                m_PlayerInputsHandler.enabled = !MenuRoot.activeSelf;
+            }
 
             if (!MenuRoot.activeSelf && Mouse.current.leftButton.wasPressedThisFrame)
             {
@@ -161,7 +170,10 @@ namespace Unity.FPS.UI
                 if (EventSystem.current.currentSelectedGameObject == null)
                 {
                     EventSystem.current.SetSelectedGameObject(null);
-                    LookSensitivitySlider.Select();
+                    if (IsLocalPlayerBot())
+                        MasterVolumeSlider.Select();
+                    else
+                        LookSensitivitySlider.Select();
                 }
             }
         }
@@ -239,7 +251,15 @@ namespace Unity.FPS.UI
 
         void OnMouseSensitivityChanged(float newValue)
         {
+            if (m_PlayerInputsHandler == null || IsLocalPlayerBot())
+                return;
+
             m_PlayerInputsHandler.LookSensitivity = newValue;
+        }
+
+        bool IsLocalPlayerBot()
+        {
+            return m_LocalPlayerController != null && m_LocalPlayerController.IsBot;
         }
 
         void OnFramerateCounterChanged(bool newValue)

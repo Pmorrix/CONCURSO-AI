@@ -226,7 +226,9 @@ namespace Unity.FPS.Gameplay
             IsPointingAtEnemy = false;
             if (activeWeapon)
             {
-                if (Physics.Raycast(WeaponCamera.transform.position, WeaponCamera.transform.forward, out RaycastHit hit,
+                Transform aimRayTransform = GetAimRayTransform();
+                if (aimRayTransform != null &&
+                    Physics.Raycast(aimRayTransform.position, aimRayTransform.forward, out RaycastHit hit,
                     1000, -1, QueryTriggerInteraction.Ignore))
                 {
                     if (hit.collider.GetComponentInParent<Health>() != null)
@@ -235,6 +237,14 @@ namespace Unity.FPS.Gameplay
                     }
                 }
             }
+        }
+
+        Transform GetAimRayTransform()
+        {
+            if (m_PlayerCharacterController != null && m_PlayerCharacterController.PlayerCamera != null)
+                return m_PlayerCharacterController.PlayerCamera.transform;
+
+            return WeaponCamera != null ? WeaponCamera.transform : transform;
         }
 
         void LateUpdate()
@@ -254,8 +264,11 @@ namespace Unity.FPS.Gameplay
         {
             if (!IsOwner) return;
 
-            m_PlayerCharacterController.PlayerCamera.fieldOfView = fov;
-            WeaponCamera.fieldOfView = fov * WeaponFovMultiplier;
+            if (m_PlayerCharacterController != null && m_PlayerCharacterController.PlayerCamera != null)
+                m_PlayerCharacterController.PlayerCamera.fieldOfView = fov;
+
+            if (WeaponCamera != null)
+                WeaponCamera.fieldOfView = fov * WeaponFovMultiplier;
         }
 
         public void SwitchWeapon(bool ascendingOrder)
