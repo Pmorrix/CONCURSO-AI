@@ -116,7 +116,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 1362517532
+  GlobalObjectIdHash: 529094104
   InScenePlacedSourceGlobalObjectIdHash: 0
   DeferredDespawnTick: 0
   Ownership: 1
@@ -219,11 +219,11 @@ MonoBehaviour:
   MaxSpeedCrouchedRatio: 0.468
   MaxSpeedInAir: 10
   AccelerationSpeedInAir: 25
-  SprintSpeedModifier: 1.3
+  SprintSpeedModifier: 1.4
   KillHeight: -50
   RotationSpeed: 180
   AimingRotationMultiplier: 0.4
-  JumpForce: 9
+  JumpForce: 10
   CameraHeightRatio: 0.8
   CapsuleHeightStanding: 1.8
   CapsuleHeightCrouching: 0.9
@@ -708,22 +708,22 @@ MonoBehaviour:
   m_GameObject: {fileID: 1744405021316778650}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9d7c3f4ebc2f4e7a8f65a1d2c3b4a590, type: 3}
+  m_Script: {fileID: 11500000, guid: 6f5bad98532b92441b8e73867a7420e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: fps.Gameplay::Unity.FPS.Gameplay.PepeBotBehaviour
   sightRadius: 35
   sightConeAngle: 150
   senseInterval: 0.18
-  ignoreSameAffiliation: 1
+  ignoreSameAffiliation: 0
   sightMask:
     serializedVersion: 2
     m_Bits: 4294967295
   decisionIntervalMin: 0.7
-  decisionIntervalMax: 1.4
-  pauseChance: 0.1
+  decisionIntervalMax: 1.8
+  pauseChance: 0.3
   initialNoPauseDuration: 3
   sprintChance: 0.1
-  jumpChance: 0.2
+  jumpChance: 0.12
   obstacleCheckDistance: 2.2
   wallAvoidanceDistance: 2.4
   lowObstacleHeight: 0.45
@@ -731,20 +731,20 @@ MonoBehaviour:
   obstacleJumpDistance: 1.5
   obstacleJumpCooldown: 0.8
   sideProbeAngle: 35
-  moveInputSharpness: 9
+  moveInputSharpness: 5
   stuckCheckInterval: 0.6
   stuckMinMoveDistance: 0.35
   stuckRecoveryDuration: 1.4
   stuckRecoveryCooldown: 0.35
   stuckBackInput: -0.55
   stuckStrafeInput: 0.85
-  reactionTimeMin: 0.2
+  reactionTimeMin: 0.25
   reactionTimeMax: 0.85
-  comfortableFireDistance: 28.3
-  aimAngleToFire: 28.4
+  comfortableFireDistance: 26
+  aimAngleToFire: 18
   aimAngleToAim: 38
-  aimNoise: 0.6
-  focusedAimNoiseMultiplier: 0.09
+  aimNoise: 0.75
+  focusedAimNoiseMultiplier: 0.45
   enemyBurstMin: 0.28
   enemyBurstMax: 0.75
   enemyBurstPauseMin: 0.18
@@ -758,17 +758,27 @@ MonoBehaviour:
   rearThreatMaxLookInputPerFrame: 0.09
   rearThreatLookInputSharpness: 20
   rearThreatAimNoiseMultiplier: 0.15
-  lowHealthSeekRatio: 0.3
+  lowHealthSeekRatio: 0.45
+  emergencyHealthSeekRatio: 0.35
+  emergencyHealthPickupScanRadius: 30
   postCombatHealRatio: 0.45
   postCombatHealDuration: 8
   healthPickupScanInterval: 1
-  healthPickupDiscoveryRadius: 20
-  healthPickupDiscoveryAngle: 110
-  healthPickupNearbyAwarenessDistance: 3
+  healthPickupDiscoveryRadius: 28
+  healthPickupDiscoveryAngle: 170
+  healthPickupNearbyAwarenessDistance: 6
   healthPickupReachDistance: 0.6
   duplicateHealthMemoryDistance: 1.5
-  healthMemorySkipChance: 0.12
+  healthMemorySkipChance: 0.02
   healthPickupSelectionNoise: 2.5
+  opportunisticHealthPickupRatio: 0.85
+  opportunisticHealthPickupRadius: 4.5
+  healthPickupCommitDistance: 2.2
+  criticalRetreatHealthRatio: 0.28
+  criticalRetreatDuration: 2.75
+  criticalRetreatThreatDistance: 24
+  criticalRetreatCooldown: 1.4
+  criticalRetreatStrafe: 0.65
   pursueCtfObjective: 1
   sprintToCtfObjective: 1
   objectiveScanInterval: 0.5
@@ -786,9 +796,18 @@ MonoBehaviour:
   objectiveHesitationIntervalMax: 8
   objectiveHesitationDurationMin: 0.18
   objectiveHesitationDurationMax: 0.45
+  flagCarrierCombatThreatDistance: 12
+  flagCarrierTurretThreatDistance: 18
+  flagCarrierEvasionThreatDistance: 16
+  flagCarrierCriticalHealthRatio: 0.35
+  flagCarrierEvasionStrafe: 0.55
   pathRepathInterval: 0.45
   pathCornerReachDistance: 1.1
+  pathCornerSmoothingDistance: 1.6
+  pathCornerSmoothingOffset: 0.75
   navMeshSampleDistance: 3
+  navMeshEdgeAvoidanceDistance: 1.25
+  navMeshEdgeAvoidanceStrength: 0.38
   wanderPointMinDistance: 6
   wanderPointMaxDistance: 16
   wanderDestinationReachDistance: 2
@@ -804,23 +823,30 @@ MonoBehaviour:
   sprintBurstDurationMax: 3.2
   impatientJumpCooldownMin: 4.5
   impatientJumpCooldownMax: 9
-  turretReactionTime: 0.22
-  turretFirstDetectionTimeMin: 0.45
-  turretFirstDetectionTimeMax: 0.85
+  turretReactionTime: 0.14
+  turretFirstDetectionTimeMin: 0.25
+  turretFirstDetectionTimeMax: 0.55
   turretOpeningFireTime: 3
   turretFireDistance: 38
   turretAimAngleToFire: 10
+  turretAimNoiseMultiplier: 0.12
   turretSafeDistance: 32
   turretPreferredDistance: 24
   turretRetreatDuration: 1.6
+  turretDamagePressureHitCount: 2
+  turretDamagePressureWindow: 1.6
+  turretDamagePressureRetreatDuration: 1.45
+  turretDamagePressureLowHealthRatio: 0.6
   turretPriorityBias: 12
-  turretMaxLookInputPerFrame: 0.018
-  turretLookInputSharpness: 10
+  turretMaxLookInputPerFrame: 0.024
+  turretLookInputSharpness: 12
   turretReloadAmmoRatio: 0.18
   turretResumeFireAmmoRatio: 0.55
   turretReloadRetreatDuration: 1.8
   maxLookInputPerFrame: 0.012
   lookInputSharpness: 5
+  navigationWallLookDistance: 1.7
+  navigationWallLookStrength: 0.5
   lookOvershootChance: 0.45
   lookOvershootAngleMin: 3
   lookOvershootAngleMax: 9
@@ -829,6 +855,14 @@ MonoBehaviour:
   damageFlinchDuration: 0.16
   damageFlinchYaw: 5
   damageFlinchPitch: 2.5
+  contextPauseDamageThreshold: 12
+  contextPauseDamageChance: 0.55
+  contextPauseDamageCooldown: 1.1
+  contextPauseDamageDurationMin: 0.12
+  contextPauseDamageDurationMax: 0.28
+  contextPauseFlagDurationMin: 0.18
+  contextPauseFlagDurationMax: 0.42
+  contextPauseStrafeInput: 0.18
   damageSourceLookDuration: 1.1
   damageSourceTargetDuration: 2.2
   damageSourceReactionTime: 0.12
@@ -841,6 +875,11 @@ MonoBehaviour:
   combatCrouchChance: 0.08
   combatCrouchDurationMin: 0.35
   combatCrouchDurationMax: 0.8
+  targetLockFatigueDuration: 7
+  targetLockFatigueTurretDuration: 5.5
+  targetLockFatigueHighTargetDuration: 4.75
+  targetLockFatigueCooldown: 2.4
+  targetLockFatigueMinDistance: 12
   varyPersonalityPerMatch: 1
   matchVariationStrength: 0.18
 --- !u!1 &1997678542574552901
@@ -1589,6 +1628,7 @@ Canvas:
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
+  m_UseReflectionProbes: 0
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0

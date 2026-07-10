@@ -93,7 +93,7 @@ MonoBehaviour:
   ContinuousShootStartSfx: {fileID: 0}
   ContinuousShootLoopSfx: {fileID: 0}
   ContinuousShootEndSfx: {fileID: 0}
-  IsVotingGun: 0
+  IsVotingTool: 0
   IsWeaponActive:
     m_InternalValue: 1
 --- !u!82 &5664536540908027701

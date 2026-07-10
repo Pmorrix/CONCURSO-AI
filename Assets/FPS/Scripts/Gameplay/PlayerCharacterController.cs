@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Unity.FPS.Game;
 using Unity.Netcode;
 using UnityEngine;
@@ -532,6 +532,10 @@ namespace Unity.FPS.Gameplay
                 jetpack.LoseJetpack();
             }
 
+            //Set ladder state to false
+            SetOnLadderState(false);
+
+
             if (m_WeaponsManager != null)
             {
                 m_WeaponsManager.ResetToStartingWeapon();
@@ -581,6 +585,9 @@ namespace Unity.FPS.Gameplay
                     m_RespawnCoroutine = null;
                 }
 
+                // Make sure the ladder state is off.
+                SetOnLadderState(false);
+
                 if (RespawnCamera != null) RespawnCamera.SetActive(false);
                 PlayerCamera.enabled = true;
                 CharacterVelocity = Vector3.zero;
@@ -605,13 +612,20 @@ namespace Unity.FPS.Gameplay
                 m_Controller.enabled = active;
             }
 
-            // Crucial: If they are dead, move them to an 'Ignore Raycast' layer 
+            // If they are dead, move them to an 'Ignore Raycast' layer
             // so projectiles/hit detectors skip over their phantom body completely.
             gameObject.layer = active ? LayerMask.NameToLayer("Player") : LayerMask.NameToLayer("Ignore Raycast");
 
             if (m_WeaponsManager != null)
             {
                 m_WeaponsManager.SwitchToWeaponIndex(active ? 0 : -1, true);
+            }
+
+
+            // Make sure ladder state is off
+            if (!active)
+            {
+                SetOnLadderState(false);
             }
         }
 
@@ -748,7 +762,7 @@ namespace Unity.FPS.Gameplay
 
                     // footsteps sound handling...
                     float chosenFootstepSfxFrequency = (isSprinting ? FootstepSfxFrequencyWhileSprinting : FootstepSfxFrequency);
-                    if (m_FootstepDistanceCounter >= 1f / chosenFootstepSfxFrequency)
+                    if (!m_IsOnLadder && m_FootstepDistanceCounter >= 1f / chosenFootstepSfxFrequency)
                     {
                         m_FootstepDistanceCounter = 0f;
                         AudioSource.PlayOneShot(FootstepSfx);

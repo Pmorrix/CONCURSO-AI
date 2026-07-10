@@ -18,19 +18,12 @@ namespace Unity.FPS.Gameplay
     }
 
     [System.Serializable]
-    public class TargetSummary
+    public class TargetVotingSummary
     {
         public string targetName;
-        public string finalVoteCast;    // "Human" or "Bot"
-        public string actualIdentity;    // "Human" or "Bot"
-        public bool isCorrect;
-    }
-
-    [System.Serializable]
-    public class PlayerVotingSummary
-    {
-        public string playerName;
-        public List<TargetSummary> targetVotes = new List<TargetSummary>();
+        public string trueIdentity; // "Human" or "Bot"
+        public int votesAsHumanCount;
+        public int votesAsBotCount;
     }
 
     [System.Serializable]
@@ -48,7 +41,7 @@ namespace Unity.FPS.Gameplay
     public class MatchVotingRecord
     {
         public MatchInformation matchInformation = new MatchInformation();
-        public List<PlayerVotingSummary> finalVotingSummary = new List<PlayerVotingSummary>();
+        public List<TargetVotingSummary> votingSummary = new List<TargetVotingSummary>();
         public List<VoteEntry> votingTimeline = new List<VoteEntry>();
     }
 
@@ -70,8 +63,6 @@ namespace Unity.FPS.Gameplay
                 return;
             }
             Instance = this;
-            // REMOVED: DontDestroyOnLoad(gameObject); 
-            // Keeping it local to the map scene prevents scene-transition pollution and ghost singletons.
         }
 
         private System.Collections.IEnumerator Start()
@@ -101,13 +92,11 @@ namespace Unity.FPS.Gameplay
 
         private void OnDisable()
         {
-            // Catches scene cleanups or sudden unloads cleanly before references drop
             HandlePrematureTermination();
         }
 
         private void OnApplicationQuit()
         {
-            // Catch hard desktop closures, Alt+F4, or server instance terminations
             HandlePrematureTermination();
         }
 
@@ -126,6 +115,7 @@ namespace Unity.FPS.Gameplay
                 m_CurrentMatchRecord.matchInformation.maxPlayers = activeLobby.MaxPlayers;
                 m_CurrentMatchRecord.matchInformation.redTeam.Clear();
                 m_CurrentMatchRecord.matchInformation.blueTeam.Clear();
+                m_CurrentMatchRecord.votingSummary.Clear(); // Clear any old summary data
 
                 foreach (var lobbyPlayer in activeLobby.Players)
                 {
@@ -144,11 +134,20 @@ namespace Unity.FPS.Gameplay
 
                         if (team == "Red") m_CurrentMatchRecord.matchInformation.redTeam.Add(formattedPlayerEntry);
                         else if (team == "Blue") m_CurrentMatchRecord.matchInformation.blueTeam.Add(formattedPlayerEntry);
+
+                        // INITIALIZATION: Populate everyone into the summary with 0 votes at start
+                        TargetVotingSummary initialSummary = new TargetVotingSummary
+                        {
+                            targetName = pName,
+                            trueIdentity = trueIdentity,
+                            votesAsHumanCount = 0,
+                            votesAsBotCount = 0
+                        };
+                        m_CurrentMatchRecord.votingSummary.Add(initialSummary);
                     }
                 }
             }
 
-            // Generate initial live tracking file on disk instantly
             string folderPath = Path.Combine(Application.dataPath, "../", "VotingRecords");
             if (!Directory.Exists(folderPath)) Directory.CreateDirectory(folderPath);
 
@@ -165,6 +164,7 @@ namespace Unity.FPS.Gameplay
             if (NetworkManager.Singleton != null && !NetworkManager.Singleton.IsServer) return;
             if (m_IsRecordFinalized || string.IsNullOrEmpty(m_CurrentSaveFilePath)) return;
 
+            // 1. Log to the timeline
             VoteEntry newVote = new VoteEntry
             {
                 timestamp = System.DateTime.Now.ToString("HH:mm:ss"),
@@ -172,10 +172,35 @@ namespace Unity.FPS.Gameplay
                 targetName = target,
                 votedAs = guessType
             };
-
             m_CurrentMatchRecord.votingTimeline.Add(newVote);
 
-            // Sync immediately to disk
+            // 2. LIVE INCREMENT: Find the target in the votingSummary and increment right now
+            TargetVotingSummary targetSummary = m_CurrentMatchRecord.votingSummary.Find(s => s.targetName == target);
+
+            // Safety check: if target wasn't initialized in lobby data, dynamically add them now
+            if (targetSummary == null)
+            {
+                string trueIdentity = m_CachedIdentities.ContainsKey(target) ? m_CachedIdentities[target] : "Unknown";
+                targetSummary = new TargetVotingSummary
+                {
+                    targetName = target,
+                    trueIdentity = trueIdentity,
+                    votesAsHumanCount = 0,
+                    votesAsBotCount = 0
+                };
+                m_CurrentMatchRecord.votingSummary.Add(targetSummary);
+            }
+
+            // Increment based on the current raw vote type submitted
+            if (guessType == "Human")
+            {
+                targetSummary.votesAsHumanCount++;
+            }
+            else if (guessType == "Bot")
+            {
+                targetSummary.votesAsBotCount++;
+            }
+
             SaveRecordToDisk();
         }
 
@@ -186,7 +211,6 @@ namespace Unity.FPS.Gameplay
 
         private void HandlePrematureTermination()
         {
-            // Only execute if a game was running and never reached its formal sequence end
             if (m_IsRecordFinalized || string.IsNullOrEmpty(m_CurrentSaveFilePath)) return;
 
             Debug.LogWarning("[LOGGER] Match interrupted prematurely! Finalizing with failure states.");
@@ -201,7 +225,6 @@ namespace Unity.FPS.Gameplay
             m_CurrentMatchRecord.matchInformation.matchEndTime = System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
             m_CurrentMatchRecord.matchInformation.matchWinner = finalWinnerOutcome;
 
-            CompileFinalVotingSummary();
             SaveRecordToDisk();
 
             Debug.Log($"[LOGGER] Match file finalized successfully. Outcome: {finalWinnerOutcome}");
@@ -218,49 +241,6 @@ namespace Unity.FPS.Gameplay
             catch (System.Exception e)
             {
                 Debug.LogError($"[LOGGER] Failed writing live logging step: {e.Message}");
-            }
-        }
-
-        private void CompileFinalVotingSummary()
-        {
-            m_CurrentMatchRecord.finalVotingSummary.Clear();
-            Dictionary<string, Dictionary<string, VoteEntry>> finalVoteMap = new Dictionary<string, Dictionary<string, VoteEntry>>();
-
-            foreach (VoteEntry vote in m_CurrentMatchRecord.votingTimeline)
-            {
-                if (!finalVoteMap.ContainsKey(vote.voterName))
-                {
-                    finalVoteMap[vote.voterName] = new Dictionary<string, VoteEntry>();
-                }
-                finalVoteMap[vote.voterName][vote.targetName] = vote;
-            }
-
-            foreach (var voterKvp in finalVoteMap)
-            {
-                PlayerVotingSummary playerSummary = new PlayerVotingSummary { playerName = voterKvp.Key };
-
-                foreach (var targetKvp in voterKvp.Value)
-                {
-                    string targetedPlayerName = targetKvp.Key;
-                    string finalGuess = targetKvp.Value.votedAs;
-
-                    string trueIdentity = m_CachedIdentities.ContainsKey(targetedPlayerName)
-                        ? m_CachedIdentities[targetedPlayerName]
-                        : "Unknown";
-
-                    bool correctCheck = (trueIdentity != "Unknown") && (finalGuess.ToLower() == trueIdentity.ToLower());
-
-                    TargetSummary targetSummary = new TargetSummary
-                    {
-                        targetName = targetedPlayerName,
-                        finalVoteCast = finalGuess,
-                        actualIdentity = trueIdentity,
-                        isCorrect = correctCheck
-                    };
-
-                    playerSummary.targetVotes.Add(targetSummary);
-                }
-                m_CurrentMatchRecord.finalVotingSummary.Add(playerSummary);
             }
         }
     }

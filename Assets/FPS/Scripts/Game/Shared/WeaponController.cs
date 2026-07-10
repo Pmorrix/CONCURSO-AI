@@ -141,7 +141,7 @@ namespace Unity.FPS.Game
 
         [Header("Information")]
         [Tooltip("If true, this weapon won't zoom, play recoil anims, muzzle flash, or shoot audio.")]
-        public bool IsVotingGun = false;
+        public bool IsVotingTool = false;
 
         public UnityAction OnShoot;
         public event Action OnShootProcessed;
@@ -241,7 +241,7 @@ namespace Unity.FPS.Game
                 }
             }
 
-            if (IsVotingGun)
+            if (IsVotingTool)
             {
                 AimZoomRatio = 1f;
                 AimOffset = Vector3.zero;
@@ -394,7 +394,7 @@ namespace Unity.FPS.Game
 
         public bool HandleShootInputs(bool inputDown, bool inputHeld, bool inputUp)
         {
-            if (IsVotingGun) return false;
+            if (IsVotingTool) return false;
             m_WantsToShoot = inputDown || inputHeld;
             switch (ShootType)
             {

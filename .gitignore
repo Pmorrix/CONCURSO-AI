@@ -97,3 +97,9 @@ InitTestScene*.unity*
 
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+Milestones/Hito2-PepeBot-7.2.bundle
+Milestones/Hito3-PepeBot-8.2.bundle
+
+# Local playtest artifacts
+/[Vv]oting[Rr]ecords/MatchVotingRecord_*.json
+/[Aa]ssets/_Recovery/

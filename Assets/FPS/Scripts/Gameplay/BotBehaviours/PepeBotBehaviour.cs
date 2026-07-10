@@ -67,17 +67,29 @@ namespace Unity.FPS.Gameplay
         [SerializeField] private float rearThreatAimNoiseMultiplier = 0.15f;
 
         [Header("Healing")]
-        [SerializeField] private float lowHealthSeekRatio = 0.30f;
+        [SerializeField] private float lowHealthSeekRatio = 0.45f;
+        [SerializeField] private float emergencyHealthSeekRatio = 0.35f;
+        [SerializeField] private float emergencyHealthPickupScanRadius = 30f;
         [SerializeField] private float postCombatHealRatio = 0.45f;
         [SerializeField] private float postCombatHealDuration = 8f;
         [SerializeField] private float healthPickupScanInterval = 1f;
-        [SerializeField] private float healthPickupDiscoveryRadius = 20f;
-        [SerializeField] private float healthPickupDiscoveryAngle = 110f;
-        [SerializeField] private float healthPickupNearbyAwarenessDistance = 3f;
+        [SerializeField] private float healthPickupDiscoveryRadius = 28f;
+        [SerializeField] private float healthPickupDiscoveryAngle = 170f;
+        [SerializeField] private float healthPickupNearbyAwarenessDistance = 6f;
         [SerializeField] private float healthPickupReachDistance = 0.6f;
         [SerializeField] private float duplicateHealthMemoryDistance = 1.5f;
-        [SerializeField] private float healthMemorySkipChance = 0.12f;
+        [SerializeField] private float healthMemorySkipChance = 0.02f;
         [SerializeField] private float healthPickupSelectionNoise = 2.5f;
+        [SerializeField] private float opportunisticHealthPickupRatio = 0.85f;
+        [SerializeField] private float opportunisticHealthPickupRadius = 4.5f;
+        [SerializeField] private float healthPickupCommitDistance = 2.2f;
+
+        [Header("Critical Retreat")]
+        [SerializeField] private float criticalRetreatHealthRatio = 0.28f;
+        [SerializeField] private float criticalRetreatDuration = 2.75f;
+        [SerializeField] private float criticalRetreatThreatDistance = 24f;
+        [SerializeField] private float criticalRetreatCooldown = 1.4f;
+        [SerializeField] private float criticalRetreatStrafe = 0.65f;
 
         [Header("CTF Objective")]
         [SerializeField] private bool pursueCtfObjective = true;
@@ -97,11 +109,20 @@ namespace Unity.FPS.Gameplay
         [SerializeField] private float objectiveHesitationIntervalMax = 8.0f;
         [SerializeField] private float objectiveHesitationDurationMin = 0.18f;
         [SerializeField] private float objectiveHesitationDurationMax = 0.45f;
+        [SerializeField] private float flagCarrierCombatThreatDistance = 12f;
+        [SerializeField] private float flagCarrierTurretThreatDistance = 18f;
+        [SerializeField] private float flagCarrierEvasionThreatDistance = 16f;
+        [SerializeField] private float flagCarrierCriticalHealthRatio = 0.35f;
+        [SerializeField] private float flagCarrierEvasionStrafe = 0.55f;
 
         [Header("Path Steering")]
         [SerializeField] private float pathRepathInterval = 0.45f;
         [SerializeField] private float pathCornerReachDistance = 1.1f;
+        [SerializeField] private float pathCornerSmoothingDistance = 1.6f;
+        [SerializeField] private float pathCornerSmoothingOffset = 0.75f;
         [SerializeField] private float navMeshSampleDistance = 3f;
+        [SerializeField] private float navMeshEdgeAvoidanceDistance = 1.25f;
+        [SerializeField] private float navMeshEdgeAvoidanceStrength = 0.38f;
         [SerializeField] private float wanderPointMinDistance = 6f;
         [SerializeField] private float wanderPointMaxDistance = 16f;
         [SerializeField] private float wanderDestinationReachDistance = 2f;
@@ -121,18 +142,23 @@ namespace Unity.FPS.Gameplay
         [SerializeField] private float impatientJumpCooldownMax = 9f;
 
         [Header("Turret Tactics")]
-        [SerializeField] private float turretReactionTime = 0.22f;
-        [SerializeField] private float turretFirstDetectionTimeMin = 0.45f;
-        [SerializeField] private float turretFirstDetectionTimeMax = 0.85f;
+        [SerializeField] private float turretReactionTime = 0.14f;
+        [SerializeField] private float turretFirstDetectionTimeMin = 0.25f;
+        [SerializeField] private float turretFirstDetectionTimeMax = 0.55f;
         [SerializeField] private float turretOpeningFireTime = 3.0f;
         [SerializeField] private float turretFireDistance = 38f;
         [SerializeField] private float turretAimAngleToFire = 10f;
+        [SerializeField] private float turretAimNoiseMultiplier = 0.12f;
         [SerializeField] private float turretSafeDistance = 32f;
         [SerializeField] private float turretPreferredDistance = 24f;
         [SerializeField] private float turretRetreatDuration = 1.6f;
+        [SerializeField] private int turretDamagePressureHitCount = 2;
+        [SerializeField] private float turretDamagePressureWindow = 1.6f;
+        [SerializeField] private float turretDamagePressureRetreatDuration = 1.45f;
+        [SerializeField] private float turretDamagePressureLowHealthRatio = 0.6f;
         [SerializeField] private float turretPriorityBias = 12f;
-        [SerializeField] private float turretMaxLookInputPerFrame = 0.018f;
-        [SerializeField] private float turretLookInputSharpness = 10f;
+        [SerializeField] private float turretMaxLookInputPerFrame = 0.024f;
+        [SerializeField] private float turretLookInputSharpness = 12f;
         [SerializeField] private float turretReloadAmmoRatio = 0.18f;
         [SerializeField] private float turretResumeFireAmmoRatio = 0.55f;
         [SerializeField] private float turretReloadRetreatDuration = 1.8f;
@@ -140,6 +166,8 @@ namespace Unity.FPS.Gameplay
         [Header("Look")]
         [SerializeField] private float maxLookInputPerFrame = 0.012f;
         [SerializeField] private float lookInputSharpness = 5f;
+        [SerializeField] private float navigationWallLookDistance = 1.7f;
+        [SerializeField] private float navigationWallLookStrength = 0.5f;
 
         [Header("Humanization")]
         [SerializeField] private float lookOvershootChance = 0.45f;
@@ -150,6 +178,14 @@ namespace Unity.FPS.Gameplay
         [SerializeField] private float damageFlinchDuration = 0.16f;
         [SerializeField] private float damageFlinchYaw = 5f;
         [SerializeField] private float damageFlinchPitch = 2.5f;
+        [SerializeField] private float contextPauseDamageThreshold = 12f;
+        [SerializeField] private float contextPauseDamageChance = 0.55f;
+        [SerializeField] private float contextPauseDamageCooldown = 1.1f;
+        [SerializeField] private float contextPauseDamageDurationMin = 0.12f;
+        [SerializeField] private float contextPauseDamageDurationMax = 0.28f;
+        [SerializeField] private float contextPauseFlagDurationMin = 0.18f;
+        [SerializeField] private float contextPauseFlagDurationMax = 0.42f;
+        [SerializeField] private float contextPauseStrafeInput = 0.18f;
 
         [Header("Damage Awareness")]
         [SerializeField] private float damageSourceLookDuration = 1.1f;
@@ -166,6 +202,13 @@ namespace Unity.FPS.Gameplay
         [SerializeField] private float combatCrouchChance = 0.08f;
         [SerializeField] private float combatCrouchDurationMin = 0.35f;
         [SerializeField] private float combatCrouchDurationMax = 0.8f;
+
+        [Header("Target Lock Fatigue")]
+        [SerializeField] private float targetLockFatigueDuration = 7f;
+        [SerializeField] private float targetLockFatigueTurretDuration = 5.5f;
+        [SerializeField] private float targetLockFatigueHighTargetDuration = 4.75f;
+        [SerializeField] private float targetLockFatigueCooldown = 2.4f;
+        [SerializeField] private float targetLockFatigueMinDistance = 12f;
 
         [Header("Match Variation")]
         [SerializeField] private bool varyPersonalityPerMatch = true;
@@ -187,6 +230,8 @@ namespace Unity.FPS.Gameplay
         private bool m_TargetIsDamageSourceThreat;
         private bool m_DamageSourceWasRear;
         private float m_TargetVisibleSince;
+        private float m_FatiguedTargetUntil;
+        private int m_FatiguedTargetId = -1;
         private float m_CurrentReactionTime;
         private float m_NextSenseTime;
 
@@ -214,7 +259,10 @@ namespace Unity.FPS.Gameplay
         private float m_CrouchReleaseTime;
         private float m_TurretRetreatUntil;
         private float m_TurretReloadRetreatUntil;
+        private float m_TurretDamagePressureWindowUntil;
+        private float m_TurretDamagePressureRetreatUntil;
         private float m_TurretAwareAt;
+        private int m_TurretDamagePressureHits;
         private float m_NextObstacleJumpTime;
         private float m_AvoidanceSide;
         private float m_AvoidanceSideUntil;
@@ -234,6 +282,15 @@ namespace Unity.FPS.Gameplay
         private float m_DamageSourceLookUntil;
         private float m_DamageSourceThreatUntil;
         private Vector3 m_DamageSourceLookDirection;
+        private float m_ContextPauseUntil;
+        private float m_ContextPauseLookUntil;
+        private float m_NextContextDamagePauseTime;
+        private Vector3 m_ContextPauseInput;
+        private Vector3 m_ContextPauseLookDirection;
+        private float m_CriticalRetreatUntil;
+        private float m_NextCriticalRetreatTime;
+        private float m_CriticalRetreatSide = 1f;
+        private Vector3 m_CriticalRetreatThreatPosition;
         private float m_ReactionTimeMultiplier = 1f;
         private float m_AimNoiseMultiplier = 1f;
         private float m_BurstDurationMultiplier = 1f;
@@ -395,7 +452,104 @@ namespace Unity.FPS.Gameplay
             m_DamageFlinchUntil = Time.time + damageFlinchDuration;
             m_DamageFlinchYaw = Random.Range(-damageFlinchYaw, damageFlinchYaw);
             m_DamageFlinchPitch = Random.Range(-damageFlinchPitch, damageFlinchPitch);
-            RegisterDamageSource(source);
+            if (source != null)
+                RegisterDamageSource(source);
+            else if (Time.time >= m_DamageSourceLookUntil)
+                RegisterFallbackDamageSource();
+            RegisterTurretDamagePressure(source);
+            TryStartDamageContextPause(damage);
+        }
+
+        private void TryStartDamageContextPause(float damage)
+        {
+            if (Time.time < m_NextContextDamagePauseTime)
+                return;
+
+            bool lowHealth = m_Health != null &&
+                             m_Health.GetRatio() <= Mathf.Clamp01(turretDamagePressureLowHealthRatio);
+            if (damage < contextPauseDamageThreshold && !lowHealth)
+                return;
+
+            if (Random.value > Mathf.Clamp01(contextPauseDamageChance))
+                return;
+
+            Vector3 lookDirection = m_DamageSourceLookDirection.sqrMagnitude > 0.01f
+                ? m_DamageSourceLookDirection
+                : transform.forward;
+            Vector3 pauseInput = new Vector3(
+                contextPauseStrafeInput * RandomSign(),
+                0f,
+                -contextPauseStrafeInput * 0.55f);
+
+            StartContextPause(
+                contextPauseDamageDurationMin,
+                contextPauseDamageDurationMax,
+                lookDirection,
+                pauseInput);
+            m_NextContextDamagePauseTime = Time.time + Mathf.Max(0.1f, contextPauseDamageCooldown);
+        }
+
+        private void RegisterTurretDamagePressure(GameObject source)
+        {
+            if (source == null || !IsTurretActor(source.GetComponentInParent<Actor>()))
+                return;
+
+            if (Time.time >= m_TurretDamagePressureWindowUntil)
+                m_TurretDamagePressureHits = 0;
+
+            m_TurretDamagePressureHits++;
+            m_TurretDamagePressureWindowUntil = Time.time + turretDamagePressureWindow;
+
+            bool pressureByHits = m_TurretDamagePressureHits >= Mathf.Max(1, turretDamagePressureHitCount);
+            bool pressureByHealth = m_Health != null &&
+                                    m_Health.GetRatio() <= Mathf.Clamp01(turretDamagePressureLowHealthRatio);
+
+            if (!pressureByHits && !pressureByHealth)
+                return;
+
+            m_TurretDamagePressureHits = 0;
+            if (Mathf.Abs(m_CombatStrafe) < 0.35f)
+                m_CombatStrafe = Random.value < 0.5f ? -0.65f : 0.65f;
+
+            m_TurretDamagePressureRetreatUntil = Mathf.Max(
+                m_TurretDamagePressureRetreatUntil,
+                Time.time + turretDamagePressureRetreatDuration);
+        }
+
+        private void RegisterFallbackDamageSource()
+        {
+            Actor likelySource = FindClosestHostileActor(damageSourceMaxDistance);
+            if (likelySource != null)
+                RegisterDamageSource(likelySource.gameObject);
+        }
+
+        private Actor FindClosestHostileActor(float maxDistance)
+        {
+            if (m_Eye == null)
+                return null;
+
+            Actor[] actors = FindObjectsByType<Actor>(FindObjectsSortMode.None);
+            Actor bestActor = null;
+            float bestSqrDistance = maxDistance * maxDistance;
+
+            foreach (Actor actor in actors)
+            {
+                if (actor == null || actor == m_SelfActor || IsFriendlyActor(actor))
+                    continue;
+
+                Health actorHealth = actor.GetComponent<Health>();
+                if (actorHealth != null && actorHealth.CurrentHealth.Value <= 0f)
+                    continue;
+
+                float sqrDistance = (GetTargetPoint(actor) - m_Eye.position).sqrMagnitude;
+                if (sqrDistance < bestSqrDistance)
+                {
+                    bestSqrDistance = sqrDistance;
+                    bestActor = actor;
+                }
+            }
+
+            return bestActor;
         }
 
         private void RegisterDamageSource(GameObject source)
@@ -484,6 +638,9 @@ namespace Unity.FPS.Gameplay
 
         private void UpdateTarget()
         {
+            if (ShouldFatigueCurrentTarget())
+                StartTargetLockFatigue();
+
             Actor damageThreat = FindDamageSourceThreat();
             m_Target = damageThreat != null ? damageThreat : FindVisibleTarget();
             m_TargetIsRearThreat = damageThreat != null && m_DamageSourceWasRear && m_Target == damageThreat;
@@ -507,13 +664,76 @@ namespace Unity.FPS.Gameplay
                 if (m_TargetIsTurret)
                 {
                     bool firstDetection = m_SeenTurretIds.Add(m_Target.GetInstanceID());
-                    float awarenessDelay = firstDetection
-                        ? Random.Range(turretFirstDetectionTimeMin, turretFirstDetectionTimeMax)
-                        : GetTurretReactionTime();
+                    float awarenessDelay = m_TargetIsDamageSourceThreat
+                        ? GetTurretReactionTime()
+                        : (firstDetection
+                            ? Random.Range(turretFirstDetectionTimeMin, turretFirstDetectionTimeMax)
+                            : GetTurretReactionTime());
                     m_TurretAwareAt = Time.time + awarenessDelay;
                     m_TurretRetreatUntil = 0f;
                 }
             }
+        }
+
+        private bool ShouldFatigueCurrentTarget()
+        {
+            if (m_Target == null || m_TargetVisibleSince <= 0f)
+                return false;
+
+            if (m_TargetIsRearThreat || m_TargetIsDamageSourceThreat)
+                return false;
+
+            if (Time.time < m_DamageSourceThreatUntil && m_DamageSourceThreat == m_Target)
+                return false;
+
+            if (m_TargetIsTurret && IsUnderTurretDamagePressure())
+                return false;
+
+            Vector3 targetPoint = GetTargetPoint(m_Target);
+            float distance = Vector3.Distance(transform.position, targetPoint);
+            if (distance < targetLockFatigueMinDistance)
+                return false;
+
+            float lockDuration = targetLockFatigueDuration;
+            if (m_TargetIsTurret)
+                lockDuration = targetLockFatigueTurretDuration;
+            else if (IsHighTarget(targetPoint))
+                lockDuration = targetLockFatigueHighTargetDuration;
+
+            return Time.time >= m_TargetVisibleSince + Mathf.Max(0.5f, lockDuration);
+        }
+
+        private void StartTargetLockFatigue()
+        {
+            m_FatiguedTargetId = m_Target.GetInstanceID();
+            m_FatiguedTargetUntil = Time.time + Mathf.Max(0.2f, targetLockFatigueCooldown);
+            m_Target = null;
+            m_PreviousTarget = null;
+            m_TargetVisibleSince = 0f;
+            m_TargetIsTurret = false;
+            m_TargetIsRearThreat = false;
+            m_TargetIsDamageSourceThreat = false;
+            m_TurretAwareAt = 0f;
+            m_NextSenseTime = 0f;
+        }
+
+        private bool IsTargetLockFatigued(Actor candidate)
+        {
+            if (candidate == null || m_FatiguedTargetId < 0)
+                return false;
+
+            if (Time.time >= m_FatiguedTargetUntil)
+            {
+                m_FatiguedTargetId = -1;
+                return false;
+            }
+
+            return candidate.GetInstanceID() == m_FatiguedTargetId;
+        }
+
+        private bool IsHighTarget(Vector3 targetPoint)
+        {
+            return m_Eye != null && targetPoint.y - m_Eye.position.y > 2.4f;
         }
 
         private Actor FindDamageSourceThreat()
@@ -575,6 +795,9 @@ namespace Unity.FPS.Gameplay
                 if (IsFriendlyActor(candidate))
                     continue;
 
+                if (IsTargetLockFatigued(candidate))
+                    continue;
+
                 Vector3 targetPoint = GetTargetPoint(candidate);
                 Vector3 toCandidate = targetPoint - m_Eye.position;
                 float distance = toCandidate.magnitude;
@@ -615,6 +838,9 @@ namespace Unity.FPS.Gameplay
             {
                 return candidateSettings.TeamIndex == m_PlayerSettings.TeamIndex;
             }
+
+            if (m_PlayerSettings != null || candidateSettings != null)
+                return false;
 
             return ignoreSameAffiliation &&
                    m_SelfActor != null &&
@@ -779,11 +1005,25 @@ namespace Unity.FPS.Gameplay
         private void UpdateLookInput()
         {
             Vector3 desiredDirection;
+            bool evadeAsFlagCarrier = ShouldEvadeAsFlagCarrier();
+            bool prioritizeFlagCarryObjective = ShouldPrioritizeFlagCarryObjective();
 
-            if (m_Target != null && (!m_TargetIsTurret || IsTurretAware()))
+            if (Time.time < m_ContextPauseLookUntil && m_ContextPauseLookDirection.sqrMagnitude > 0.01f)
+            {
+                desiredDirection = m_ContextPauseLookDirection;
+            }
+            else if (evadeAsFlagCarrier || prioritizeFlagCarryObjective)
+            {
+                desiredDirection = GetObjectiveLookDirection();
+            }
+            else if (m_Target != null && (!m_TargetIsTurret || IsTurretAware()))
             {
                 Vector3 targetNoise = GetTargetAimNoise();
                 desiredDirection = GetTargetPoint(m_Target) + targetNoise - m_Eye.position;
+            }
+            else if (IsCriticalRetreating() && TryGetCriticalRetreatLookDirection(out Vector3 criticalRetreatLookDirection))
+            {
+                desiredDirection = criticalRetreatLookDirection;
             }
             else if (Time.time < m_DamageSourceLookUntil && m_DamageSourceLookDirection.sqrMagnitude > 0.01f)
             {
@@ -825,17 +1065,17 @@ namespace Unity.FPS.Gameplay
 
             float lookLimit = maxLookInputPerFrame;
             float lookSharpness = lookInputSharpness;
-            if (m_TargetIsTurret)
+            if (!evadeAsFlagCarrier && !prioritizeFlagCarryObjective && m_TargetIsTurret)
             {
                 lookLimit = turretMaxLookInputPerFrame;
                 lookSharpness = turretLookInputSharpness;
             }
-            else if (m_TargetIsRearThreat)
+            else if (!evadeAsFlagCarrier && !prioritizeFlagCarryObjective && m_TargetIsRearThreat)
             {
                 lookLimit = rearThreatMaxLookInputPerFrame;
                 lookSharpness = rearThreatLookInputSharpness;
             }
-            else if (m_TargetIsDamageSourceThreat || Time.time < m_DamageSourceLookUntil)
+            else if (!evadeAsFlagCarrier && !prioritizeFlagCarryObjective && (m_TargetIsDamageSourceThreat || Time.time < m_DamageSourceLookUntil))
             {
                 lookLimit = damageSourceMaxLookInputPerFrame;
                 lookSharpness = damageSourceLookInputSharpness;
@@ -850,7 +1090,7 @@ namespace Unity.FPS.Gameplay
 
         private Vector3 ApplyHumanLookVariation(Vector3 desiredDirection)
         {
-            if (m_TargetIsTurret)
+            if (m_TargetIsTurret && !ShouldPrioritizeFlagCarryObjective() && !ShouldEvadeAsFlagCarrier())
                 return desiredDirection;
 
             Vector3 variedDirection = desiredDirection;
@@ -888,7 +1128,8 @@ namespace Unity.FPS.Gameplay
                 flatObjective = transform.forward;
 
             Vector3 sideDirection = Quaternion.Euler(0f, m_ObjectiveSideLookAngle, 0f) * flatObjective.normalized;
-            return sideDirection + Vector3.up * Mathf.Clamp(toObjective.normalized.y, -0.15f, 0.15f);
+            Vector3 sideLookDirection = sideDirection + Vector3.up * Mathf.Clamp(toObjective.normalized.y, -0.15f, 0.15f);
+            return ApplyNavigationWallLookBias(sideLookDirection);
         }
 
         private Vector3 GetNavigationLookDirection(Vector3 destination)
@@ -897,7 +1138,56 @@ namespace Unity.FPS.Gameplay
             if (TryGetPathDirection(destination, out _))
                 lookPoint = m_CurrentPathSteeringPoint;
 
-            return lookPoint + Vector3.up * 1.2f - m_Eye.position;
+            return ApplyNavigationWallLookBias(lookPoint + Vector3.up * 1.2f - m_Eye.position);
+        }
+
+        private Vector3 ApplyNavigationWallLookBias(Vector3 desiredDirection)
+        {
+            if (navigationWallLookDistance <= 0f || navigationWallLookStrength <= 0f)
+                return desiredDirection;
+
+            Vector3 flatDesired = Vector3.ProjectOnPlane(desiredDirection, Vector3.up);
+            if (flatDesired.sqrMagnitude < 0.01f)
+                return desiredDirection;
+
+            Vector3 biasedDirection = flatDesired.normalized;
+            bool hasBias = false;
+
+            if (HasObstacle(biasedDirection, highObstacleHeight, navigationWallLookDistance, out RaycastHit wallHit))
+            {
+                Vector3 awayFromWall = wallHit.normal;
+                awayFromWall.y = 0f;
+                if (awayFromWall.sqrMagnitude > 0.01f)
+                {
+                    biasedDirection = Vector3.Lerp(
+                        biasedDirection,
+                        awayFromWall.normalized,
+                        navigationWallLookStrength).normalized;
+                    hasBias = true;
+                }
+            }
+
+            if (NavMesh.SamplePosition(transform.position, out NavMeshHit selfHit, navMeshSampleDistance, NavMesh.AllAreas) &&
+                NavMesh.FindClosestEdge(selfHit.position, out NavMeshHit edgeHit, NavMesh.AllAreas) &&
+                edgeHit.distance < navigationWallLookDistance)
+            {
+                Vector3 awayFromEdge = selfHit.position - edgeHit.position;
+                awayFromEdge.y = 0f;
+                if (awayFromEdge.sqrMagnitude > 0.01f)
+                {
+                    float edgeWeight = 1f - Mathf.Clamp01(edgeHit.distance / navigationWallLookDistance);
+                    biasedDirection = Vector3.Lerp(
+                        biasedDirection,
+                        awayFromEdge.normalized,
+                        edgeWeight * navigationWallLookStrength).normalized;
+                    hasBias = true;
+                }
+            }
+
+            if (!hasBias)
+                return desiredDirection;
+
+            return biasedDirection * flatDesired.magnitude + Vector3.up * desiredDirection.y;
         }
 
         private void UpdateFlagStateHumanReaction()
@@ -911,6 +1201,43 @@ namespace Unity.FPS.Gameplay
             m_ObjectiveSideLookAngle = Random.Range(55f, 105f) * RandomSign();
             m_ObjectiveHesitationUntil = Time.time + Random.Range(0.12f, 0.3f);
             m_ObjectiveHesitationInput = new Vector3(Random.Range(-0.35f, 0.35f), 0f, Random.Range(-0.1f, 0.2f));
+
+            Vector3 flatForward = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
+            if (flatForward.sqrMagnitude < 0.01f)
+                flatForward = Vector3.forward;
+
+            Vector3 checkDirection = Quaternion.Euler(0f, Random.Range(65f, 110f) * RandomSign(), 0f) *
+                                     flatForward.normalized;
+            checkDirection += Vector3.up * Random.Range(-0.04f, 0.06f);
+            Vector3 pauseInput = new Vector3(
+                Random.Range(-contextPauseStrafeInput, contextPauseStrafeInput),
+                0f,
+                Random.Range(-0.08f, 0.12f));
+
+            StartContextPause(
+                contextPauseFlagDurationMin,
+                contextPauseFlagDurationMax,
+                checkDirection,
+                pauseInput);
+        }
+
+        private void StartContextPause(float durationMin, float durationMax, Vector3 lookDirection, Vector3 moveInput)
+        {
+            float minDuration = Mathf.Max(0f, durationMin);
+            float maxDuration = Mathf.Max(minDuration, durationMax);
+            float duration = Random.Range(minDuration, maxDuration);
+            if (duration <= 0.01f)
+                return;
+
+            float pauseUntil = Time.time + duration;
+            m_ContextPauseUntil = Mathf.Max(m_ContextPauseUntil, pauseUntil);
+            m_ContextPauseInput = Vector3.ClampMagnitude(moveInput, 1f);
+
+            if (lookDirection.sqrMagnitude < 0.01f)
+                return;
+
+            m_ContextPauseLookDirection = lookDirection.normalized;
+            m_ContextPauseLookUntil = Mathf.Max(m_ContextPauseLookUntil, pauseUntil + 0.18f);
         }
 
         private void UpdateObjectiveHesitation()
@@ -938,31 +1265,54 @@ namespace Unity.FPS.Gameplay
 
         private void UpdateMoveInput()
         {
+            if (Time.time < m_ContextPauseUntil)
+            {
+                m_MoveInput = m_ContextPauseInput;
+                m_SprintHeld = false;
+                if (m_MoveInput.sqrMagnitude > 0.05f)
+                    ApplyObstacleHandling();
+                return;
+            }
+
             if (m_IsSeekingHealth)
             {
                 UpdateHealingMoveInput();
                 return;
             }
 
-            if (m_Target != null && m_TargetIsTurret && IsTurretAware())
+            if (ShouldEvadeAsFlagCarrier())
+            {
+                UpdateFlagCarrierEvasionMoveInput();
+                return;
+            }
+
+            if (ShouldCriticalRetreat())
+            {
+                UpdateCriticalRetreatMoveInput();
+                return;
+            }
+
+            bool prioritizeFlagCarryObjective = ShouldPrioritizeFlagCarryObjective();
+
+            if (!prioritizeFlagCarryObjective && m_Target != null && m_TargetIsTurret && IsTurretAware())
             {
                 UpdateTurretMoveInput();
                 return;
             }
 
-            if (m_Target != null && m_TargetIsRearThreat)
+            if (!prioritizeFlagCarryObjective && m_Target != null && m_TargetIsRearThreat)
             {
                 UpdateCombatMoveInput();
                 return;
             }
 
-            if (m_Target != null && m_TargetIsDamageSourceThreat)
+            if (!prioritizeFlagCarryObjective && m_Target != null && m_TargetIsDamageSourceThreat)
             {
                 UpdateCombatMoveInput();
                 return;
             }
 
-            if (m_Target != null && !m_TargetIsTurret && m_EngageTargetMovement)
+            if (!prioritizeFlagCarryObjective && m_Target != null && !m_TargetIsTurret && m_EngageTargetMovement)
             {
                 UpdateCombatMoveInput();
                 return;
@@ -995,7 +1345,7 @@ namespace Unity.FPS.Gameplay
                 return;
             }
 
-            if (m_Target != null && !m_TargetIsTurret)
+            if (!prioritizeFlagCarryObjective && m_Target != null && !m_TargetIsTurret)
             {
                 UpdateCombatMoveInput();
                 return;
@@ -1040,8 +1390,76 @@ namespace Unity.FPS.Gameplay
             ApplyObstacleHandling();
         }
 
+        private void UpdateFlagCarrierEvasionMoveInput()
+        {
+            Vector3 toObjective = m_ObjectiveDestination - transform.position;
+            toObjective.y = 0f;
+
+            if (toObjective.sqrMagnitude < 0.01f)
+            {
+                m_MoveInput = Vector3.zero;
+                return;
+            }
+
+            Vector3 objectiveDirection = toObjective.normalized;
+            if (TryGetPathDirection(m_ObjectiveDestination, out Vector3 pathDirection))
+                objectiveDirection = pathDirection;
+
+            Vector3 awayFromThreat = Vector3.zero;
+            if (m_Target != null)
+            {
+                awayFromThreat = transform.position - GetTargetPoint(m_Target);
+                awayFromThreat.y = 0f;
+                if (awayFromThreat.sqrMagnitude > 0.01f)
+                    awayFromThreat.Normalize();
+            }
+
+            float strafeSign = Mathf.Abs(m_CombatStrafe) > 0.05f ? Mathf.Sign(m_CombatStrafe) : 1f;
+            Vector3 sideStep = awayFromThreat.sqrMagnitude > 0.01f
+                ? Vector3.Cross(Vector3.up, awayFromThreat).normalized * strafeSign
+                : transform.right * strafeSign;
+
+            Vector3 evasionDirection = objectiveDirection + awayFromThreat * 0.25f + sideStep * flagCarrierEvasionStrafe;
+            Vector3 localEvasion = transform.InverseTransformDirection(evasionDirection.normalized);
+            Vector3 evasionInput = new Vector3(
+                Mathf.Clamp(localEvasion.x, -1f, 1f),
+                0f,
+                Mathf.Clamp(localEvasion.z, -1f, 1f));
+
+            m_MoveInput = Vector3.ClampMagnitude(evasionInput, 1f);
+            m_SprintHeld = true;
+            ApplyObstacleHandling();
+        }
+
+        private void UpdateCriticalRetreatMoveInput()
+        {
+            if (TryGetCriticalRetreatThreatPosition(out Vector3 threatPosition))
+                m_CriticalRetreatThreatPosition = threatPosition;
+
+            Vector3 awayFromThreat = transform.position - m_CriticalRetreatThreatPosition;
+            awayFromThreat.y = 0f;
+            if (awayFromThreat.sqrMagnitude < 0.01f)
+                awayFromThreat = -transform.forward;
+
+            awayFromThreat.Normalize();
+            Vector3 sideStep = Vector3.Cross(Vector3.up, awayFromThreat).normalized * m_CriticalRetreatSide;
+            Vector3 retreatDirection = awayFromThreat + sideStep * criticalRetreatStrafe;
+            Vector3 localRetreat = transform.InverseTransformDirection(retreatDirection.normalized);
+            Vector3 retreatInput = new Vector3(
+                Mathf.Clamp(localRetreat.x, -1f, 1f),
+                0f,
+                Mathf.Clamp(localRetreat.z, -1f, 1f));
+
+            m_MoveInput = Vector3.ClampMagnitude(retreatInput, 1f);
+            m_SprintHeld = true;
+            ApplyObstacleHandling();
+        }
+
         private void UpdateWeaponTactics()
         {
+            if (ShouldPrioritizeFlagCarryObjective() || ShouldEvadeAsFlagCarrier() || IsCriticalRetreating())
+                return;
+
             if (!m_TargetIsTurret || m_Target == null || !IsTurretAware())
                 return;
 
@@ -1069,7 +1487,14 @@ namespace Unity.FPS.Gameplay
             m_FireHeld = false;
             m_AimHeld = false;
 
-            if (m_IsSeekingHealth)
+            if (m_IsSeekingHealth || IsCriticalRetreating())
+            {
+                m_FireDown = false;
+                m_FireReleased = m_FireHeldPrevious;
+                return;
+            }
+
+            if (ShouldPrioritizeFlagCarryObjective() || ShouldEvadeAsFlagCarrier())
             {
                 m_FireDown = false;
                 m_FireReleased = m_FireHeldPrevious;
@@ -1244,6 +1669,13 @@ namespace Unity.FPS.Gameplay
                 return;
             }
 
+            if (TryGetHostileFlagCarrierPosition(out Vector3 carrierPosition))
+            {
+                m_ObjectiveDestination = carrierPosition;
+                m_HasObjectiveDestination = true;
+                return;
+            }
+
             int enemyTeamIndex = teamIndex == 0 ? 1 : 0;
             if (TryGetFlagPosition(enemyTeamIndex, out Vector3 flagPosition))
             {
@@ -1255,6 +1687,155 @@ namespace Unity.FPS.Gameplay
         private bool IsCarryingFlag()
         {
             return m_FlagCarrierTracker != null && m_FlagCarrierTracker.IsCarryingFlag.Value;
+        }
+
+        private bool TryGetHostileFlagCarrierPosition(out Vector3 carrierPosition)
+        {
+            carrierPosition = Vector3.zero;
+
+            FlagCarrierTracker[] trackers = FindObjectsByType<FlagCarrierTracker>(FindObjectsSortMode.None);
+            float bestDistance = float.MaxValue;
+            bool found = false;
+
+            foreach (FlagCarrierTracker tracker in trackers)
+            {
+                if (tracker == null || tracker == m_FlagCarrierTracker || !tracker.IsCarryingFlag.Value)
+                    continue;
+
+                Actor carrierActor = tracker.GetComponent<Actor>();
+                if (carrierActor == null || IsFriendlyActor(carrierActor))
+                    continue;
+
+                Health carrierHealth = tracker.GetComponent<Health>();
+                if (carrierHealth != null && carrierHealth.CurrentHealth.Value <= 0f)
+                    continue;
+
+                float distance = Vector3.Distance(transform.position, tracker.transform.position);
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    carrierPosition = tracker.transform.position;
+                    found = true;
+                }
+            }
+
+            return found;
+        }
+
+        private bool ShouldPrioritizeFlagCarryObjective()
+        {
+            if (!IsCarryingFlag() || !m_HasObjectiveDestination || m_Target == null)
+                return false;
+
+            if (m_TargetIsRearThreat || m_TargetIsDamageSourceThreat)
+                return false;
+
+            float distance = Vector3.Distance(transform.position, GetTargetPoint(m_Target));
+            if (m_TargetIsTurret)
+                return !IsUnderTurretDamagePressure() && distance > flagCarrierTurretThreatDistance;
+
+            return distance > flagCarrierCombatThreatDistance;
+        }
+
+        private bool ShouldEvadeAsFlagCarrier()
+        {
+            if (!IsCarryingFlag() || !m_HasObjectiveDestination || m_Target == null)
+                return false;
+
+            float healthRatio = m_Health != null ? m_Health.GetRatio() : 1f;
+            if (healthRatio <= flagCarrierCriticalHealthRatio)
+                return true;
+
+            float distance = Vector3.Distance(transform.position, GetTargetPoint(m_Target));
+            if (m_TargetIsTurret)
+                return IsTurretAware() && distance <= flagCarrierTurretThreatDistance;
+
+            return m_TargetIsRearThreat ||
+                   m_TargetIsDamageSourceThreat ||
+                   distance <= flagCarrierEvasionThreatDistance;
+        }
+
+        private bool ShouldCriticalRetreat()
+        {
+            if (Time.time < m_CriticalRetreatUntil)
+                return true;
+
+            if (m_Health == null || m_IsSeekingHealth)
+                return false;
+
+            if (IsCarryingFlag() && m_HasObjectiveDestination)
+                return false;
+
+            float retreatThreshold = Mathf.Clamp01(criticalRetreatHealthRatio * m_HealingThresholdMultiplier);
+            if (m_Health.GetRatio() > retreatThreshold || Time.time < m_NextCriticalRetreatTime)
+                return false;
+
+            if (!TryGetCriticalRetreatThreatPosition(out Vector3 threatPosition))
+                return false;
+
+            m_CriticalRetreatThreatPosition = threatPosition;
+            m_CriticalRetreatSide = Mathf.Abs(m_CombatStrafe) > 0.05f
+                ? Mathf.Sign(m_CombatStrafe)
+                : RandomSign();
+            m_CriticalRetreatUntil = Time.time + Mathf.Max(0.1f, criticalRetreatDuration);
+            m_NextCriticalRetreatTime = m_CriticalRetreatUntil + Mathf.Max(0.1f, criticalRetreatCooldown);
+            return true;
+        }
+
+        private bool IsCriticalRetreating()
+        {
+            return Time.time < m_CriticalRetreatUntil;
+        }
+
+        private bool TryGetCriticalRetreatThreatPosition(out Vector3 threatPosition)
+        {
+            threatPosition = Vector3.zero;
+
+            if (m_Target != null)
+            {
+                Vector3 targetPoint = GetTargetPoint(m_Target);
+                float distance = Vector3.Distance(transform.position, targetPoint);
+                bool dangerousTarget = m_TargetIsRearThreat ||
+                                       m_TargetIsDamageSourceThreat ||
+                                       (m_TargetIsTurret && IsTurretAware()) ||
+                                       distance <= criticalRetreatThreatDistance;
+
+                if (dangerousTarget)
+                {
+                    threatPosition = targetPoint;
+                    return true;
+                }
+            }
+
+            if (Time.time < m_DamageSourceThreatUntil && m_DamageSourceThreat != null)
+            {
+                threatPosition = GetTargetPoint(m_DamageSourceThreat);
+                return true;
+            }
+
+            if (Time.time < m_DamageSourceLookUntil && m_DamageSourceLookDirection.sqrMagnitude > 0.01f)
+            {
+                Transform reference = m_Eye != null ? m_Eye : transform;
+                threatPosition = reference.position + m_DamageSourceLookDirection.normalized * criticalRetreatThreatDistance;
+                return true;
+            }
+
+            return false;
+        }
+
+        private bool TryGetCriticalRetreatLookDirection(out Vector3 lookDirection)
+        {
+            lookDirection = Vector3.zero;
+
+            if (TryGetCriticalRetreatThreatPosition(out Vector3 threatPosition))
+                m_CriticalRetreatThreatPosition = threatPosition;
+
+            if (m_CriticalRetreatThreatPosition == Vector3.zero)
+                return false;
+
+            Transform reference = m_Eye != null ? m_Eye : transform;
+            lookDirection = m_CriticalRetreatThreatPosition - reference.position;
+            return lookDirection.sqrMagnitude > 0.01f;
         }
 
         private bool TryGetFlagPosition(int flagTeamIndex, out Vector3 flagPosition)
@@ -1305,15 +1886,47 @@ namespace Unity.FPS.Gameplay
         {
             m_IsSeekingHealth = false;
 
-            if (m_Health == null || m_KnownHealthPickups.Count == 0)
+            if (m_Health == null)
                 return;
 
             float healthRatio = m_Health.GetRatio();
             bool lowHealth = healthRatio <= Mathf.Clamp01(lowHealthSeekRatio * m_HealingThresholdMultiplier);
+            bool emergencyLowHealth = healthRatio <= Mathf.Clamp01(emergencyHealthSeekRatio * m_HealingThresholdMultiplier);
             bool recoveringAfterCombat = Time.time < m_PostCombatHealUntil &&
                                           healthRatio < Mathf.Clamp01(postCombatHealRatio * m_HealingThresholdMultiplier);
 
             if (!lowHealth && !recoveringAfterCombat)
+            {
+                if (healthRatio < Mathf.Clamp01(opportunisticHealthPickupRatio) &&
+                    TryGetOpportunisticHealthPickup(out Vector3 opportunisticHealthPosition))
+                {
+                    RememberHealthPickupPosition(opportunisticHealthPosition);
+                    m_HealingDestination = opportunisticHealthPosition;
+                    m_IsSeekingHealth = true;
+                }
+
+                return;
+            }
+
+            if (emergencyLowHealth && TryGetEmergencyHealthPickup(out Vector3 emergencyHealthPosition))
+            {
+                RememberHealthPickupPosition(emergencyHealthPosition);
+                m_HealingDestination = emergencyHealthPosition;
+                m_IsSeekingHealth = true;
+                m_SprintHeld = true;
+                return;
+            }
+
+            if (TryGetOpportunisticHealthPickup(out Vector3 nearbyHealthPosition))
+            {
+                RememberHealthPickupPosition(nearbyHealthPosition);
+                m_HealingDestination = nearbyHealthPosition;
+                m_IsSeekingHealth = true;
+                m_SprintHeld = lowHealth;
+                return;
+            }
+
+            if (m_KnownHealthPickups.Count == 0)
                 return;
 
             if (TryGetNearestKnownHealthPickup(out Vector3 nearestHealthPosition))
@@ -1322,6 +1935,57 @@ namespace Unity.FPS.Gameplay
                 m_IsSeekingHealth = true;
                 m_SprintHeld = lowHealth;
             }
+        }
+
+        private bool TryGetEmergencyHealthPickup(out Vector3 nearestPosition)
+        {
+            nearestPosition = Vector3.zero;
+            HealthPickup[] healthPickups = FindObjectsByType<HealthPickup>(FindObjectsSortMode.None);
+            float bestDistance = float.MaxValue;
+            bool found = false;
+
+            foreach (HealthPickup healthPickup in healthPickups)
+            {
+                if (healthPickup == null || !healthPickup.gameObject.activeInHierarchy)
+                    continue;
+
+                float distance = Vector3.Distance(transform.position, healthPickup.transform.position);
+                if (distance > emergencyHealthPickupScanRadius || distance >= bestDistance)
+                    continue;
+
+                bestDistance = distance;
+                nearestPosition = healthPickup.transform.position;
+                found = true;
+            }
+
+            return found;
+        }
+
+        private bool TryGetOpportunisticHealthPickup(out Vector3 nearestPosition)
+        {
+            nearestPosition = Vector3.zero;
+            HealthPickup[] healthPickups = FindObjectsByType<HealthPickup>(FindObjectsSortMode.None);
+            float bestDistance = float.MaxValue;
+            bool found = false;
+
+            foreach (HealthPickup healthPickup in healthPickups)
+            {
+                if (healthPickup == null || !healthPickup.gameObject.activeInHierarchy)
+                    continue;
+
+                float distance = Vector3.Distance(transform.position, healthPickup.transform.position);
+                if (distance > opportunisticHealthPickupRadius || distance >= bestDistance)
+                    continue;
+
+                if (!CanDiscoverHealthPickup(healthPickup))
+                    continue;
+
+                bestDistance = distance;
+                nearestPosition = healthPickup.transform.position;
+                found = true;
+            }
+
+            return found;
         }
 
         private bool TryGetNearestKnownHealthPickup(out Vector3 nearestPosition)
@@ -1368,7 +2032,8 @@ namespace Unity.FPS.Gameplay
             }
 
             Vector3 worldDirection = toHealth.normalized;
-            if (TryGetPathDirection(m_HealingDestination, out Vector3 pathDirection))
+            bool commitToPickup = toHealth.magnitude <= healthPickupCommitDistance;
+            if (!commitToPickup && TryGetPathDirection(m_HealingDestination, out Vector3 pathDirection))
                 worldDirection = pathDirection;
 
             Vector3 localToHealth = transform.InverseTransformDirection(worldDirection);
@@ -1377,8 +2042,12 @@ namespace Unity.FPS.Gameplay
                 0f,
                 Mathf.Clamp(localToHealth.z, -1f, 1f));
 
-            m_MoveInput = ApplyTraversalHumanization(healingInput, toHealth.magnitude);
-            ApplyObstacleHandling();
+            m_MoveInput = commitToPickup
+                ? Vector3.ClampMagnitude(healingInput, 1f)
+                : ApplyTraversalHumanization(healingInput, toHealth.magnitude);
+
+            if (!commitToPickup)
+                ApplyObstacleHandling();
         }
 
         private void UpdateObjectiveMoveInput()
@@ -1476,7 +2145,7 @@ namespace Unity.FPS.Gameplay
                         cornerIndex++;
                     }
 
-                    m_CurrentPathSteeringPoint = navPath.corners[cornerIndex];
+                    m_CurrentPathSteeringPoint = GetSmoothedPathCorner(navPath, cornerIndex, selfHit.position);
                     m_HasPathSteeringPoint = true;
                 }
             }
@@ -1488,10 +2157,49 @@ namespace Unity.FPS.Gameplay
             toCorner.y = 0f;
 
             if (toCorner.sqrMagnitude < 0.05f)
+            {
+                m_HasPathSteeringPoint = false;
                 return false;
+            }
 
             worldDirection = toCorner.normalized;
             return true;
+        }
+
+        private Vector3 GetSmoothedPathCorner(NavMeshPath navPath, int cornerIndex, Vector3 selfPosition)
+        {
+            Vector3 corner = navPath.corners[cornerIndex];
+
+            if (pathCornerSmoothingDistance <= 0f || pathCornerSmoothingOffset <= 0f)
+                return corner;
+
+            if (cornerIndex >= navPath.corners.Length - 1)
+                return corner;
+
+            if (!NavMesh.SamplePosition(corner, out NavMeshHit cornerHit, navMeshSampleDistance, NavMesh.AllAreas))
+                return corner;
+
+            if (!NavMesh.FindClosestEdge(cornerHit.position, out NavMeshHit edgeHit, NavMesh.AllAreas))
+                return corner;
+
+            if (edgeHit.distance >= pathCornerSmoothingDistance)
+                return corner;
+
+            Vector3 awayFromEdge = cornerHit.position - edgeHit.position;
+            awayFromEdge.y = 0f;
+            if (awayFromEdge.sqrMagnitude < 0.01f)
+                return corner;
+
+            float edgeWeight = 1f - Mathf.Clamp01(edgeHit.distance / pathCornerSmoothingDistance);
+            Vector3 smoothCandidate = cornerHit.position + awayFromEdge.normalized * pathCornerSmoothingOffset * edgeWeight;
+
+            if (!NavMesh.SamplePosition(smoothCandidate, out NavMeshHit smoothHit, pathCornerSmoothingOffset + 0.25f, NavMesh.AllAreas))
+                return corner;
+
+            if (NavMesh.Raycast(selfPosition, smoothHit.position, out _, NavMesh.AllAreas))
+                return corner;
+
+            return smoothHit.position;
         }
 
         private void PickWanderDestination()
@@ -1565,7 +2273,7 @@ namespace Unity.FPS.Gameplay
         private Vector3 GetTargetAimNoise()
         {
             if (m_TargetIsTurret)
-                return Vector3.zero;
+                return m_AimOffset * turretAimNoiseMultiplier;
 
             if (m_TargetIsRearThreat)
                 return m_AimOffset * rearThreatAimNoiseMultiplier;
@@ -1624,8 +2332,14 @@ namespace Unity.FPS.Gameplay
 
             float distance = Vector3.Distance(transform.position, GetTargetPoint(m_Target));
             return Time.time < m_TurretRetreatUntil ||
+                   IsUnderTurretDamagePressure() ||
                    IsReloadingOrRecoveringFromTurret() ||
                    (!IsTurretOpeningWindow() && distance < GetTurretSafeDistance());
+        }
+
+        private bool IsUnderTurretDamagePressure()
+        {
+            return m_TargetIsTurret && Time.time < m_TurretDamagePressureRetreatUntil;
         }
 
         private bool IsReloadingOrRecoveringFromTurret()
@@ -1675,10 +2389,25 @@ namespace Unity.FPS.Gameplay
             {
                 Vector3 awayFromTurret = -toTarget.normalized;
                 Vector3 localAway = transform.InverseTransformDirection(awayFromTurret);
+                bool pressureRetreat = IsUnderTurretDamagePressure();
+                float strafeDirection = Mathf.Abs(m_CombatStrafe) > 0.05f
+                    ? Mathf.Sign(m_CombatStrafe)
+                    : Mathf.Sign(localAway.x);
+                if (Mathf.Abs(strafeDirection) < 0.5f)
+                    strafeDirection = 1f;
+
+                float retreatX = localAway.x + m_CombatStrafe * (pressureRetreat ? 0.85f : 0.35f);
+                float retreatZ = localAway.z;
+                if (pressureRetreat)
+                {
+                    retreatX += strafeDirection * 0.45f;
+                    retreatZ = Mathf.Clamp(retreatZ, -0.75f, 0.35f);
+                }
+
                 Vector3 retreatInput = new Vector3(
-                    Mathf.Clamp(localAway.x + m_CombatStrafe * 0.35f, -1f, 1f),
+                    Mathf.Clamp(retreatX, -1f, 1f),
                     0f,
-                    Mathf.Clamp(localAway.z, -1f, 1f));
+                    Mathf.Clamp(retreatZ, -1f, 1f));
 
                 m_MoveInput = Vector3.ClampMagnitude(retreatInput, 1f);
                 m_SprintHeld = true;
@@ -1722,7 +2451,10 @@ namespace Unity.FPS.Gameplay
             }
 
             if (!wallClose && !highBlocked)
+            {
+                ApplyNavMeshEdgeAvoidance();
                 return;
+            }
 
             Vector3 leftDirection = Quaternion.Euler(0f, -sideProbeAngle, 0f) * desiredWorldDirection;
             Vector3 rightDirection = Quaternion.Euler(0f, sideProbeAngle, 0f) * desiredWorldDirection;
@@ -1744,6 +2476,41 @@ namespace Unity.FPS.Gameplay
 
             m_MoveInput = Vector3.ClampMagnitude(new Vector3(localAvoidDirection.x, 0f, localForward), 1f);
             m_SprintHeld = false;
+            ApplyNavMeshEdgeAvoidance();
+        }
+
+        private void ApplyNavMeshEdgeAvoidance()
+        {
+            if (navMeshEdgeAvoidanceDistance <= 0f || navMeshEdgeAvoidanceStrength <= 0f)
+                return;
+
+            if (!NavMesh.SamplePosition(transform.position, out NavMeshHit selfHit, navMeshSampleDistance, NavMesh.AllAreas))
+                return;
+
+            if (!NavMesh.FindClosestEdge(selfHit.position, out NavMeshHit edgeHit, NavMesh.AllAreas))
+                return;
+
+            if (edgeHit.distance >= navMeshEdgeAvoidanceDistance)
+                return;
+
+            Vector3 awayFromEdge = selfHit.position - edgeHit.position;
+            awayFromEdge.y = 0f;
+            if (awayFromEdge.sqrMagnitude < 0.01f)
+                return;
+
+            Vector3 desiredWorldDirection = transform.TransformDirection(m_MoveInput);
+            desiredWorldDirection.y = 0f;
+            if (desiredWorldDirection.sqrMagnitude < 0.01f)
+                return;
+
+            float edgeWeight = 1f - Mathf.Clamp01(edgeHit.distance / navMeshEdgeAvoidanceDistance);
+            Vector3 correctedWorldDirection = Vector3.Lerp(
+                desiredWorldDirection.normalized,
+                awayFromEdge.normalized,
+                edgeWeight * navMeshEdgeAvoidanceStrength);
+
+            Vector3 localCorrectedDirection = transform.InverseTransformDirection(correctedWorldDirection.normalized);
+            m_MoveInput = Vector3.ClampMagnitude(new Vector3(localCorrectedDirection.x, 0f, localCorrectedDirection.z), 1f);
         }
 
         private bool HasObstacle(Vector3 worldDirection, float height, float distance, out RaycastHit closestHit)

@@ -7,10 +7,10 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class VotingGunWeaponHandler : NetworkBehaviour
+public class VotingToolHandler : NetworkBehaviour
 {
     [Header("Weapon Tracking")]
-    [Tooltip("The specific name of your voting weapon to check against")]
+    [Tooltip("The specific name of the voting tool to check against")]
     [SerializeField] private string votingWeaponName = "VotingRemote";
 
     [Header("Weapon Tracking")]

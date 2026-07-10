@@ -15,8 +15,8 @@ namespace Unity.FPS.Gameplay
         [Tooltip("Scale of the charged object based on charge")]
         public MinMaxVector3 Scale;
 
-        [Header("Particles (DISABLED)")]
-        [Tooltip("Particles to create when charging")]
+        [Header("Particles (OPTIONAL)")]
+        [Tooltip("Particles to create when charging (Can be left unassigned/None)")]
         public GameObject DiskOrbitParticlePrefab;
 
         [Tooltip("Local position offset of the charge particles (relative to this transform)")]
@@ -68,19 +68,16 @@ namespace Unity.FPS.Gameplay
         {
             m_LastChargeTriggerTimestamp = 0.0f;
 
-            // Cache the weapon controller immediately on startup so audio logic works independently of particles
             m_WeaponController = GetComponent<WeaponController>();
             DebugUtility.HandleErrorIfNullGetComponent<WeaponController, ChargedWeaponEffectsHandler>(
                 m_WeaponController, this, gameObject);
 
-            // The charge effect needs its own AudioSources, since it will play on top of the other gun sounds
             m_AudioSource = gameObject.AddComponent<AudioSource>();
             m_AudioSource.clip = ChargeSound;
             m_AudioSource.playOnAwake = false;
             m_AudioSource.outputAudioMixerGroup =
                 AudioUtility.GetAudioGroup(AudioUtility.AudioGroups.WeaponChargeBuildup);
 
-            // create a second audio source, to play the sound with a delay
             m_AudioSourceLoop = gameObject.AddComponent<AudioSource>();
             m_AudioSourceLoop.clip = LoopChargeWeaponSfx;
             m_AudioSourceLoop.playOnAwake = false;
@@ -89,40 +86,44 @@ namespace Unity.FPS.Gameplay
                 AudioUtility.GetAudioGroup(AudioUtility.AudioGroups.WeaponChargeLoop);
         }
 
-        // Particle generation bypassed
         void SpawnParticleSystem()
         {
-            
+            // If there's no prefab assigned, explicitly jump out to avoid errors
+            if (DiskOrbitParticlePrefab == null) return;
+
             ParticleInstance = Instantiate(DiskOrbitParticlePrefab,
                 ParentTransform != null ? ParentTransform : transform);
             ParticleInstance.transform.localPosition += Offset;
 
             FindReferences();
-            
         }
 
         public void FindReferences()
         {
-            
+            if (ParticleInstance == null) return;
+
             m_DiskOrbitParticle = ParticleInstance.GetComponent<ParticleSystem>();
             DebugUtility.HandleErrorIfNullGetComponent<ParticleSystem, ChargedWeaponEffectsHandler>(m_DiskOrbitParticle,
                 this, ParticleInstance.gameObject);
 
             m_VelocityOverTimeModule = m_DiskOrbitParticle.velocityOverLifetime;
-            
         }
 
         void Update()
         {
-            // If the WeaponController failed to setup on Awake, guard against crashes
             if (m_WeaponController == null) return;
 
-            
-            if (ParticleInstance == null)
+            // Only attempt a spawn loop if a prefab actually exists
+            if (DiskOrbitParticlePrefab != null && ParticleInstance == null)
+            {
                 SpawnParticleSystem();
+            }
 
-            m_DiskOrbitParticle.gameObject.SetActive(m_WeaponController.IsWeaponActive.Value);
-            
+            // Safely toggle particle system visibility if it exists
+            if (m_DiskOrbitParticle != null)
+            {
+                m_DiskOrbitParticle.gameObject.SetActive(m_WeaponController.IsWeaponActive.Value);
+            }
 
             m_ChargeRatio = m_WeaponController.CurrentCharge;
 
@@ -137,12 +138,14 @@ namespace Unity.FPS.Gameplay
                     SpinningSpeed.GetValueFromRatio(m_ChargeRatio) * Time.deltaTime, 0);
             }
 
-            
-            m_VelocityOverTimeModule.orbitalY = OrbitY.GetValueFromRatio(m_ChargeRatio);
-            m_DiskOrbitParticle.transform.localScale = Radius.GetValueFromRatio(m_ChargeRatio * 1.1f);
-            
+            // Safely update particle physics modifiers if the system is running
+            if (m_DiskOrbitParticle != null)
+            {
+                m_VelocityOverTimeModule.orbitalY = OrbitY.GetValueFromRatio(m_ChargeRatio);
+                m_DiskOrbitParticle.transform.localScale = Radius.GetValueFromRatio(m_ChargeRatio * 1.1f);
+            }
 
-            // update sound's volume and pitch 
+            // Audio logic remains untouched and fully functional
             if (m_ChargeRatio > 0)
             {
                 if (!m_AudioSourceLoop.isPlaying &&
@@ -151,7 +154,7 @@ namespace Unity.FPS.Gameplay
                     m_LastChargeTriggerTimestamp = m_WeaponController.LastChargeTriggerTimestamp;
                     if (!UseProceduralPitchOnLoopSfx)
                     {
-                        m_EndchargeTime = Time.time + ChargeSound.length;
+                        m_EndchargeTime = Time.time + (ChargeSound != null ? ChargeSound.length : 0f);
                         m_AudioSource.Play();
                     }
 

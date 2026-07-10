@@ -16,7 +16,7 @@ GameObject:
   - component: {fileID: 1203337828444365110}
   - component: {fileID: 2223418409092269418}
   - component: {fileID: 6841512634174719543}
-  - component: {fileID: 4195490125602380248}
+  - component: {fileID: -5383197510054367850}
   m_Layer: 0
   m_Name: Projectile_Disc
   m_TagString: Untagged
@@ -147,7 +147,7 @@ MonoBehaviour:
   HittableLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  Speed: 30
+  Speed: 200
   GravityDownAcceleration: 10
   TrajectoryCorrectionDistance: -1
   InheritWeaponVelocity: 1
@@ -212,7 +212,7 @@ MonoBehaviour:
     Max: 0.2
   Speed:
     Min: 20
-    Max: 40
+    Max: 20
   GravityDownAcceleration:
     Min: 10
     Max: 3
@@ -238,7 +238,7 @@ MonoBehaviour:
   Color:
     Min: {r: 0, g: 2, b: 0.08890152, a: 1}
     Max: {r: 0, g: 1.9999998, b: 0.32460728, a: 1}
---- !u!114 &4195490125602380248
+--- !u!114 &-5383197510054367850
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

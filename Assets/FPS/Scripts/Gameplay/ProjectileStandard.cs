@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using Unity.FPS.Core;
 using Unity.FPS.Game;
 using Unity.Netcode;
@@ -75,11 +75,6 @@ namespace Unity.FPS.Gameplay
 
         const QueryTriggerInteraction k_TriggerInteraction = QueryTriggerInteraction.Collide;
 
-        void OnEnable()
-        {
-
-        }
-
         public override void OnNetworkSpawn()
         {
             m_ProjectileBase = GetComponent<ProjectileBase>();
@@ -91,19 +86,32 @@ namespace Unity.FPS.Gameplay
             {
                 m_ShootTime = Time.time;
             }
+
+            Debug.Log("0 ProjectileStandard OnNetworkSpawn. Speed is set to " + Speed);
         }
 
         new void OnShoot()
         {
+
+            Debug.Log("1 ProjectileStandard: Speed is set to: " + Speed);
             m_LastRootPosition = Root.position;
+            Debug.Log("2 ProjectileStandard: transform_forward is now " + transform.forward);
             m_Velocity = transform.forward * Speed;
+            Debug.Log("3 ProjectileStandard: m_Velocity: " + m_Velocity);
             m_IgnoredColliders = new List<Collider>();
+
+            // Log the clean base velocity before inheritance
+            string netRole = IsServer ? (IsHost ? "Host/Server" : "Server-only") : "Client";
+            Debug.Log($"[{netRole}] Base Projectile Velocity: {m_Velocity} (Magnitude: {m_Velocity.magnitude})");
 
             // If InheritWeaponVelocity is checked, add the muzzle's existing speed 
             // to the bullet velocity permanently so it matches the player's momentum frame-over-frame.
             if (InheritWeaponVelocity)
             {
-                m_Velocity += m_ProjectileBase.InheritedMuzzleVelocity;
+                Vector3 inherited = m_ProjectileBase.InheritedMuzzleVelocity;
+                m_Velocity += inherited;
+
+                Debug.Log($"[{netRole}] Inherited Muzzle Velocity added: {inherited} (Magnitude: {inherited.magnitude}). Total Final Velocity: {m_Velocity} (Magnitude: {m_Velocity.magnitude})");
             }
 
             // Ignore colliders of owner
@@ -142,76 +150,74 @@ namespace Unity.FPS.Gameplay
 
         void Update()
         {
-            // Move
-            transform.position += m_Velocity * Time.deltaTime;
-
             if (IsServer)
             {
+                // Move
+                transform.position += m_Velocity * Time.deltaTime;
+
                 if (Time.time - m_ShootTime >= MaxLifeTime)
                 {
                     GetComponent<NetworkObject>().Despawn();
                     return;
                 }
-            }
 
-            // Drift towards trajectory override
-            if (m_HasTrajectoryOverride && m_ConsumedTrajectoryCorrectionVector.sqrMagnitude < m_TrajectoryCorrectionVector.sqrMagnitude)
-            {
-                Vector3 correctionLeft = m_TrajectoryCorrectionVector - m_ConsumedTrajectoryCorrectionVector;
-                float distanceThisFrame = (Root.position - m_LastRootPosition).magnitude;
-                Vector3 correctionThisFrame = (distanceThisFrame / TrajectoryCorrectionDistance) * m_TrajectoryCorrectionVector;
-                correctionThisFrame = Vector3.ClampMagnitude(correctionThisFrame, correctionLeft.magnitude);
-                m_ConsumedTrajectoryCorrectionVector += correctionThisFrame;
-
-                if (m_ConsumedTrajectoryCorrectionVector.sqrMagnitude == m_TrajectoryCorrectionVector.sqrMagnitude)
+                // Drift towards trajectory override
+                if (m_HasTrajectoryOverride && m_ConsumedTrajectoryCorrectionVector.sqrMagnitude < m_TrajectoryCorrectionVector.sqrMagnitude)
                 {
-                    m_HasTrajectoryOverride = false;
+                    Vector3 correctionLeft = m_TrajectoryCorrectionVector - m_ConsumedTrajectoryCorrectionVector;
+                    float distanceThisFrame = (Root.position - m_LastRootPosition).magnitude;
+                    Vector3 correctionThisFrame = (distanceThisFrame / TrajectoryCorrectionDistance) * m_TrajectoryCorrectionVector;
+                    correctionThisFrame = Vector3.ClampMagnitude(correctionThisFrame, correctionLeft.magnitude);
+                    m_ConsumedTrajectoryCorrectionVector += correctionThisFrame;
+
+                    if (m_ConsumedTrajectoryCorrectionVector.sqrMagnitude == m_TrajectoryCorrectionVector.sqrMagnitude)
+                    {
+                        m_HasTrajectoryOverride = false;
+                    }
+
+                    transform.position += correctionThisFrame;
                 }
 
-                transform.position += correctionThisFrame;
-            }
+                transform.forward = m_Velocity.normalized;
 
-            transform.forward = m_Velocity.normalized;
-
-            if (GravityDownAcceleration > 0)
-            {
-                m_Velocity += Vector3.down * GravityDownAcceleration * Time.deltaTime;
-            }
-
-            if (!IsServer) return;
-
-            // Hit detection
-            {
-                RaycastHit closestHit = new RaycastHit();
-                closestHit.distance = Mathf.Infinity;
-                bool foundHit = false;
-
-                Vector3 displacementSinceLastFrame = Tip.position - m_LastRootPosition;
-                RaycastHit[] hits = Physics.SphereCastAll(m_LastRootPosition, Radius,
-                    displacementSinceLastFrame.normalized, displacementSinceLastFrame.magnitude, HittableLayers, k_TriggerInteraction);
-
-                foreach (var hit in hits)
+                if (GravityDownAcceleration > 0)
                 {
-                    if (IsHitValid(hit) && hit.distance < closestHit.distance)
+                    m_Velocity += Vector3.down * GravityDownAcceleration * Time.deltaTime;
+                }
+
+                // Hit detection
+                {
+                    RaycastHit closestHit = new RaycastHit();
+                    closestHit.distance = Mathf.Infinity;
+                    bool foundHit = false;
+
+                    Vector3 displacementSinceLastFrame = Tip.position - m_LastRootPosition;
+                    RaycastHit[] hits = Physics.SphereCastAll(m_LastRootPosition, Radius,
+                        displacementSinceLastFrame.normalized, displacementSinceLastFrame.magnitude, HittableLayers, k_TriggerInteraction);
+
+                    foreach (var hit in hits)
                     {
-                        foundHit = true;
-                        closestHit = hit;
+                        if (IsHitValid(hit) && hit.distance < closestHit.distance)
+                        {
+                            foundHit = true;
+                            closestHit = hit;
+                        }
+                    }
+
+                    if (foundHit)
+                    {
+                        if (closestHit.distance <= 0f)
+                        {
+                            closestHit.point = Root.position;
+                            closestHit.normal = -transform.forward;
+                        }
+
+                        OnHit(closestHit.point, closestHit.normal, closestHit.collider);
                     }
                 }
 
-                if (foundHit)
-                {
-                    if (closestHit.distance <= 0f)
-                    {
-                        closestHit.point = Root.position;
-                        closestHit.normal = -transform.forward;
-                    }
-
-                    OnHit(closestHit.point, closestHit.normal, closestHit.collider);
-                }
+                m_LastRootPosition = Root.position;
             }
-
-            m_LastRootPosition = Root.position;
         }
 
         bool IsHitValid(RaycastHit hit)

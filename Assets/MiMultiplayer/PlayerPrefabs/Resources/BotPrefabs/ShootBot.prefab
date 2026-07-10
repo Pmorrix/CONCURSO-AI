@@ -78,6 +78,7 @@ GameObject:
   - component: {fileID: 8334384684705019981}
   - component: {fileID: 6588347105645245744}
   - component: {fileID: 1973863292729714950}
+  - component: {fileID: 6953143762242467436}
   m_Layer: 3
   m_Name: ShootBot
   m_TagString: Player
@@ -693,6 +694,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f894b4325a91b41468ad727296a0b7d1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: fps.Gameplay::Unity.FPS.Gameplay.ShootBotBehaviour
+--- !u!114 &6953143762242467436
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1744405021316778650}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: faebcd792d511dd4abba2b11cc8b2d6b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ClientNetworkAnimator
+  ShowTopMostFoldoutHeaderGroup: 1
+  TransitionStateInfoList: []
+  m_Animator: {fileID: 8501758192361738929}
 --- !u!1 &1997678542574552901
 GameObject:
   m_ObjectHideFlags: 0
