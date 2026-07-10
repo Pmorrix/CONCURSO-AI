@@ -77,8 +77,7 @@ GameObject:
   - component: {fileID: 7027183851778316362}
   - component: {fileID: 8334384684705019981}
   - component: {fileID: 6588347105645245744}
-  - component: {fileID: 6953143762242467436}
-  - component: {fileID: 8328327440134535345}
+  - component: {fileID: 2129410698048172253}
   m_Layer: 3
   m_Name: PepeBot
   m_TagString: Player
@@ -117,7 +116,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 3334717369
+  GlobalObjectIdHash: 529094104
   InScenePlacedSourceGlobalObjectIdHash: 0
   DeferredDespawnTick: 0
   Ownership: 1
@@ -143,7 +142,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClientNetworkTransform
   ShowTopMostFoldoutHeaderGroup: 1
-  NetworkTransformExpanded: 0
+  NetworkTransformExpanded: 1
   AutoOwnerAuthorityTickOffset: 1
   PositionInterpolationType: 0
   RotationInterpolationType: 0
@@ -215,16 +214,16 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 1
   GroundCheckDistance: 1
-  MaxSpeedOnGround: 10
-  MovementSharpnessOnGround: 15
-  MaxSpeedCrouchedRatio: 0.5
+  MaxSpeedOnGround: 8
+  MovementSharpnessOnGround: 20
+  MaxSpeedCrouchedRatio: 0.468
   MaxSpeedInAir: 10
   AccelerationSpeedInAir: 25
-  SprintSpeedModifier: 1.8
+  SprintSpeedModifier: 1.4
   KillHeight: -50
-  RotationSpeed: 200
+  RotationSpeed: 180
   AimingRotationMultiplier: 0.4
-  JumpForce: 9
+  JumpForce: 10
   CameraHeightRatio: 0.8
   CapsuleHeightStanding: 1.8
   CapsuleHeightCrouching: 0.9
@@ -700,39 +699,7 @@ MonoBehaviour:
   meshContainer: {fileID: 8736202459179252751}
   damageFlashMaterial: {fileID: 2100000, guid: 68557a90cd3efd249b84a2e7fa7a5272, type: 2}
   flashDuration: 0.15
---- !u!114 &6953143762242467436
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1744405021316778650}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: faebcd792d511dd4abba2b11cc8b2d6b, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::ClientNetworkAnimator
-  ShowTopMostFoldoutHeaderGroup: 1
-  NetworkAnimatorExpanded: 0
-  AuthorityMode: 0
-  m_Animator: {fileID: 8501758192361738929}
-  TransitionStateInfoList: []
-  AnimatorParameterEntries:
-    ParameterEntries:
-    - name: MoveSpeed
-      NameHash: 526065662
-      Synchronize: 1
-      ParameterType: 1
-    - name: Jump
-      NameHash: 125937960
-      Synchronize: 1
-      ParameterType: 9
-    - name: IsGrounded
-      NameHash: 507951781
-      Synchronize: 1
-      ParameterType: 4
-  AnimatorParametersExpanded: 0
---- !u!114 &8328327440134535345
+--- !u!114 &2129410698048172253
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1149,7 +1116,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 720149e63952b457590122b90ee86b07, type: 2}
+  - {fileID: 2100000, guid: 6487fdefd669d4dbc91709a177cd4b93, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
