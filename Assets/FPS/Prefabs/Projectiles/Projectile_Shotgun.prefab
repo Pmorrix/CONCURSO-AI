@@ -86,7 +86,7 @@ MonoBehaviour:
   HittableLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  Speed: 150
+  Speed: 400
   GravityDownAcceleration: 20
   TrajectoryCorrectionDistance: -1
   InheritWeaponVelocity: 1

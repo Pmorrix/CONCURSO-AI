@@ -62,6 +62,7 @@ GameObject:
   - component: {fileID: 2903794434713068677}
   - component: {fileID: 9085002736659542522}
   - component: {fileID: 3508329648553967799}
+  - component: {fileID: 8844744076648839938}
   - component: {fileID: 8623063460991903922}
   - component: {fileID: 3339794017604709812}
   - component: {fileID: 7457772983992006241}
@@ -175,6 +176,21 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &8844744076648839938
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1744405021316778650}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: faebcd792d511dd4abba2b11cc8b2d6b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ClientNetworkAnimator
+  ShowTopMostFoldoutHeaderGroup: 1
+  TransitionStateInfoList: []
+  m_Animator: {fileID: 8501758192361738929}
 --- !u!114 &8623063460991903922
 MonoBehaviour:
   m_ObjectHideFlags: 0

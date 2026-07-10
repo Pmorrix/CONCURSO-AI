@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using Unity.FPS.Game;
 using Unity.Netcode;
@@ -226,9 +226,7 @@ namespace Unity.FPS.Gameplay
             IsPointingAtEnemy = false;
             if (activeWeapon)
             {
-                Transform aimRayTransform = GetAimRayTransform();
-                if (aimRayTransform != null &&
-                    Physics.Raycast(aimRayTransform.position, aimRayTransform.forward, out RaycastHit hit,
+                if (Physics.Raycast(WeaponCamera.transform.position, WeaponCamera.transform.forward, out RaycastHit hit,
                     1000, -1, QueryTriggerInteraction.Ignore))
                 {
                     if (hit.collider.GetComponentInParent<Health>() != null)
@@ -237,14 +235,6 @@ namespace Unity.FPS.Gameplay
                     }
                 }
             }
-        }
-
-        Transform GetAimRayTransform()
-        {
-            if (m_PlayerCharacterController != null && m_PlayerCharacterController.PlayerCamera != null)
-                return m_PlayerCharacterController.PlayerCamera.transform;
-
-            return WeaponCamera != null ? WeaponCamera.transform : transform;
         }
 
         void LateUpdate()
@@ -264,11 +254,8 @@ namespace Unity.FPS.Gameplay
         {
             if (!IsOwner) return;
 
-            if (m_PlayerCharacterController != null && m_PlayerCharacterController.PlayerCamera != null)
-                m_PlayerCharacterController.PlayerCamera.fieldOfView = fov;
-
-            if (WeaponCamera != null)
-                WeaponCamera.fieldOfView = fov * WeaponFovMultiplier;
+            m_PlayerCharacterController.PlayerCamera.fieldOfView = fov;
+            WeaponCamera.fieldOfView = fov * WeaponFovMultiplier;
         }
 
         public void SwitchWeapon(bool ascendingOrder)
@@ -343,8 +330,8 @@ namespace Unity.FPS.Gameplay
             {
                 WeaponController activeWeapon = GetActiveWeapon();
 
-                // If there is no weapon, or it's the voting gun/tool, force aiming to FALSE
-                if (activeWeapon == null || activeWeapon.IsVotingGun)
+                // If there is no weapon, or it's the voting tool, force aiming to FALSE
+                if (activeWeapon == null || activeWeapon.IsVotingTool)
                 {
                     IsAiming = false;
                     return;
@@ -527,6 +514,9 @@ namespace Unity.FPS.Gameplay
                 if (follower == null) follower = weaponInstance.gameObject.AddComponent<WeaponSocketFollower>();
                 follower.TargetSocket = WeaponParentSocket;
 
+                weaponInstance.transform.localPosition = Vector3.zero;
+                weaponInstance.transform.localRotation = Quaternion.identity;
+
                 int targetLayerIndex;
                 if (IsOwner)
                 {
@@ -663,11 +653,11 @@ namespace Unity.FPS.Gameplay
                 ActiveWeaponIndex.Value = 0;
             }
 
-            for (int i = m_WeaponSlots.Length - 1; i >= 0; i--)
+            // End at slot 2 to not delete the primary weapon or the voting tool
+            for (int i = m_WeaponSlots.Length - 1; i >= 2; i--)
             {
                 WeaponController weapon = m_WeaponSlots[i];
                 if (weapon == null) continue;
-                if (i == 0) continue;
 
                 OnRemovedWeapon?.Invoke(weapon, i);
 

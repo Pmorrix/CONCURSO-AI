@@ -219,7 +219,7 @@ MonoBehaviour:
   RotatingSpeed: 180
   PickupSfx: {fileID: 0}
   PickupVfxPrefab: {fileID: 0}
-  FlagTeamIndex: 1
+  FlagTeamIndex: 0
 --- !u!114 &7887917181431997365
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -62,6 +62,7 @@ GameObject:
   - component: {fileID: 2903794434713068677}
   - component: {fileID: 9085002736659542522}
   - component: {fileID: 3508329648553967799}
+  - component: {fileID: 4674636605370702191}
   - component: {fileID: 8623063460991903922}
   - component: {fileID: 3339794017604709812}
   - component: {fileID: 7457772983992006241}
@@ -115,7 +116,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 3736284329
+  GlobalObjectIdHash: 470384359
   InScenePlacedSourceGlobalObjectIdHash: 0
   DeferredDespawnTick: 0
   Ownership: 1
@@ -174,6 +175,21 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &4674636605370702191
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1744405021316778650}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: faebcd792d511dd4abba2b11cc8b2d6b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ClientNetworkAnimator
+  ShowTopMostFoldoutHeaderGroup: 1
+  TransitionStateInfoList: []
+  m_Animator: {fileID: 8501758192361738929}
 --- !u!114 &8623063460991903922
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -240,9 +256,6 @@ MonoBehaviour:
   FallDamageAtMaxSpeed: 30
   RespawnDelay: 5
   IsDead:
-    UpdateTraits:
-      MinSecondsBetweenUpdates: 0
-      MaxSecondsBetweenUpdates: 0
     m_InternalValue: 0
   DeathVfx: {fileID: 8950624839484268180, guid: 45ce85b82008be84287f2c7e5bf07647,
     type: 3}
@@ -266,9 +279,6 @@ MonoBehaviour:
   MaxHealth: 100
   CriticalHealthRatio: 0.3
   CurrentHealth:
-    UpdateTraits:
-      MinSecondsBetweenUpdates: 0
-      MaxSecondsBetweenUpdates: 0
     m_InternalValue: 100
 --- !u!114 &8233475913011174729
 MonoBehaviour:
@@ -306,9 +316,6 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 1024
   ActiveWeaponIndex:
-    UpdateTraits:
-      MinSecondsBetweenUpdates: 0
-      MaxSecondsBetweenUpdates: 0
     m_InternalValue: -1
 --- !u!114 &-967403537837387089
 MonoBehaviour:
@@ -351,19 +358,10 @@ MonoBehaviour:
   RefillDelay: 1
   JetpackSfx: {fileID: 8300000, guid: 01a15bd1861d7914abbedc36aad1f4d6, type: 3}
   IsJetpackUnlocked:
-    UpdateTraits:
-      MinSecondsBetweenUpdates: 0
-      MaxSecondsBetweenUpdates: 0
     m_InternalValue: 0
   CurrentFillRatio:
-    UpdateTraits:
-      MinSecondsBetweenUpdates: 0
-      MaxSecondsBetweenUpdates: 0
     m_InternalValue: 1
   IsJetpackFiring:
-    UpdateTraits:
-      MinSecondsBetweenUpdates: 0
-      MaxSecondsBetweenUpdates: 0
     m_InternalValue: 0
 --- !u!143 &8964030708255147775
 CharacterController:
@@ -801,7 +799,6 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
-  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -1214,7 +1211,6 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!114 &7246556650783990724
 MonoBehaviour:
@@ -1499,7 +1495,6 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &8462384458550286404
 GameObject:
@@ -1562,8 +1557,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8648618053945363252}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.10238524, y: 0, z: 0, w: 0.99474484}
-  m_LocalPosition: {x: 0, y: 1.4399999, z: 0}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1986,11 +1981,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 258.12955
       objectReference: {fileID: 0}
-    - target: {fileID: 825475426649176026, guid: 5cae6d7d0922fd44e8c052d92fe9a0ce,
-        type: 3}
-      propertyPath: m_CastShadows
-      value: 3
-      objectReference: {fileID: 0}
     - target: {fileID: 1354867835821469456, guid: 5cae6d7d0922fd44e8c052d92fe9a0ce,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -2020,11 +2010,6 @@ PrefabInstance:
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: -10.532547
-      objectReference: {fileID: 0}
-    - target: {fileID: 2300356735655350954, guid: 5cae6d7d0922fd44e8c052d92fe9a0ce,
-        type: 3}
-      propertyPath: m_CastShadows
-      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 2337106410228309030, guid: 5cae6d7d0922fd44e8c052d92fe9a0ce,
         type: 3}
@@ -2066,20 +2051,10 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 2616604684802028028, guid: 5cae6d7d0922fd44e8c052d92fe9a0ce,
-        type: 3}
-      propertyPath: m_CastShadows
-      value: 3
-      objectReference: {fileID: 0}
     - target: {fileID: 2621014906662201094, guid: 5cae6d7d0922fd44e8c052d92fe9a0ce,
         type: 3}
       propertyPath: m_Enabled
       value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2621014906662201094, guid: 5cae6d7d0922fd44e8c052d92fe9a0ce,
-        type: 3}
-      propertyPath: m_CastShadows
-      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 2634395073816603646, guid: 5cae6d7d0922fd44e8c052d92fe9a0ce,
         type: 3}
@@ -2261,11 +2236,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: -0.13834834
       objectReference: {fileID: 0}
-    - target: {fileID: 5447581574908232212, guid: 5cae6d7d0922fd44e8c052d92fe9a0ce,
-        type: 3}
-      propertyPath: m_CastShadows
-      value: 3
-      objectReference: {fileID: 0}
     - target: {fileID: 6313584690569766010, guid: 5cae6d7d0922fd44e8c052d92fe9a0ce,
         type: 3}
       propertyPath: m_IsActive
@@ -2295,11 +2265,6 @@ PrefabInstance:
         type: 3}
       propertyPath: m_IsActive
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8450272122486727864, guid: 5cae6d7d0922fd44e8c052d92fe9a0ce,
-        type: 3}
-      propertyPath: m_CastShadows
-      value: 3
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

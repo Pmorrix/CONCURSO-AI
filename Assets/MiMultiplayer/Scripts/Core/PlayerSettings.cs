@@ -137,16 +137,7 @@ namespace Unity.FPS.Core
         [Rpc(SendTo.Server)]
         private void SubmitIdentityProfileServerRpc(string requestedName, int requestedTeamIndex)
         {
-            ApplyIdentityProfileOnServer(requestedName, requestedTeamIndex);
-        }
-
-        public void ApplyIdentityProfileOnServer(string requestedName, int requestedTeamIndex)
-        {
-            if (!IsServer)
-                return;
-
-            string safeName = string.IsNullOrEmpty(requestedName) ? "Player" : requestedName;
-            networkPlayerName.Value = safeName;
+            networkPlayerName.Value = requestedName;
             networkTeamIndex.Value = requestedTeamIndex;
         }
 

@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 3659995153115176982}
   - component: {fileID: -2678129878116675003}
   - component: {fileID: 8924682559891268397}
-  - component: {fileID: 6498072638710318252}
+  - component: {fileID: 1334547315195529258}
   m_Layer: 0
   m_Name: Projectile_Blaster
   m_TagString: Untagged
@@ -93,7 +93,7 @@ MonoBehaviour:
   Damage: 15
   AreaOfDamage: {fileID: 0}
   RadiusColor: {r: 0, g: 1, b: 0.9007921, a: 1}
---- !u!114 &6498072638710318252
+--- !u!114 &1334547315195529258
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

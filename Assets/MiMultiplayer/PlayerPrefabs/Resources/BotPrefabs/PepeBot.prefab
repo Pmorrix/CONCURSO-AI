@@ -77,7 +77,8 @@ GameObject:
   - component: {fileID: 7027183851778316362}
   - component: {fileID: 8334384684705019981}
   - component: {fileID: 6588347105645245744}
-  - component: {fileID: 2129410698048172253}
+  - component: {fileID: 6953143762242467436}
+  - component: {fileID: 8328327440134535345}
   m_Layer: 3
   m_Name: PepeBot
   m_TagString: Player
@@ -116,7 +117,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 1362517532
+  GlobalObjectIdHash: 3334717369
   InScenePlacedSourceGlobalObjectIdHash: 0
   DeferredDespawnTick: 0
   Ownership: 1
@@ -142,7 +143,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClientNetworkTransform
   ShowTopMostFoldoutHeaderGroup: 1
-  NetworkTransformExpanded: 1
+  NetworkTransformExpanded: 0
   AutoOwnerAuthorityTickOffset: 1
   PositionInterpolationType: 0
   RotationInterpolationType: 0
@@ -214,16 +215,16 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 1
   GroundCheckDistance: 1
-  MaxSpeedOnGround: 8
-  MovementSharpnessOnGround: 20
-  MaxSpeedCrouchedRatio: 0.468
+  MaxSpeedOnGround: 10
+  MovementSharpnessOnGround: 15
+  MaxSpeedCrouchedRatio: 0.5
   MaxSpeedInAir: 10
   AccelerationSpeedInAir: 25
-  SprintSpeedModifier: 1.4
+  SprintSpeedModifier: 1.8
   KillHeight: -50
-  RotationSpeed: 180
+  RotationSpeed: 200
   AimingRotationMultiplier: 0.4
-  JumpForce: 10
+  JumpForce: 9
   CameraHeightRatio: 0.8
   CapsuleHeightStanding: 1.8
   CapsuleHeightCrouching: 0.9
@@ -699,7 +700,7 @@ MonoBehaviour:
   meshContainer: {fileID: 8736202459179252751}
   damageFlashMaterial: {fileID: 2100000, guid: 68557a90cd3efd249b84a2e7fa7a5272, type: 2}
   flashDuration: 0.15
---- !u!114 &2129410698048172253
+--- !u!114 &6953143762242467436
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -708,43 +709,75 @@ MonoBehaviour:
   m_GameObject: {fileID: 1744405021316778650}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9d7c3f4ebc2f4e7a8f65a1d2c3b4a590, type: 3}
+  m_Script: {fileID: 11500000, guid: faebcd792d511dd4abba2b11cc8b2d6b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ClientNetworkAnimator
+  ShowTopMostFoldoutHeaderGroup: 1
+  NetworkAnimatorExpanded: 0
+  AuthorityMode: 0
+  m_Animator: {fileID: 8501758192361738929}
+  TransitionStateInfoList: []
+  AnimatorParameterEntries:
+    ParameterEntries:
+    - name: MoveSpeed
+      NameHash: 526065662
+      Synchronize: 1
+      ParameterType: 1
+    - name: Jump
+      NameHash: 125937960
+      Synchronize: 1
+      ParameterType: 9
+    - name: IsGrounded
+      NameHash: 507951781
+      Synchronize: 1
+      ParameterType: 4
+  AnimatorParametersExpanded: 0
+--- !u!114 &8328327440134535345
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1744405021316778650}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f5bad98532b92441b8e73867a7420e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: fps.Gameplay::Unity.FPS.Gameplay.PepeBotBehaviour
   sightRadius: 35
   sightConeAngle: 150
   senseInterval: 0.18
-  ignoreSameAffiliation: 1
+  ignoreSameAffiliation: 0
   sightMask:
     serializedVersion: 2
     m_Bits: 4294967295
   decisionIntervalMin: 0.7
-  decisionIntervalMax: 1.4
-  pauseChance: 0.1
+  decisionIntervalMax: 1.8
+  pauseChance: 0.3
   initialNoPauseDuration: 3
   sprintChance: 0.1
-  jumpChance: 0.2
+  jumpChance: 0.12
   obstacleCheckDistance: 2.2
-  wallAvoidanceDistance: 2.7
+  wallAvoidanceDistance: 2.4
   lowObstacleHeight: 0.45
   highObstacleHeight: 1.35
   obstacleJumpDistance: 1.5
   obstacleJumpCooldown: 0.8
-  sideProbeAngle: 42
-  moveInputSharpness: 7.5
+  sideProbeAngle: 35
+  moveInputSharpness: 5
   stuckCheckInterval: 0.6
   stuckMinMoveDistance: 0.35
   stuckRecoveryDuration: 1.4
   stuckRecoveryCooldown: 0.35
   stuckBackInput: -0.55
   stuckStrafeInput: 0.85
-  reactionTimeMin: 0.28
-  reactionTimeMax: 0.95
-  comfortableFireDistance: 28.3
-  aimAngleToFire: 22
+  reactionTimeMin: 0.25
+  reactionTimeMax: 0.85
+  comfortableFireDistance: 26
+  aimAngleToFire: 18
   aimAngleToAim: 38
-  aimNoise: 0.6
-  focusedAimNoiseMultiplier: 0.28
+  aimNoise: 0.75
+  focusedAimNoiseMultiplier: 0.45
   enemyBurstMin: 0.28
   enemyBurstMax: 0.75
   enemyBurstPauseMin: 0.18
@@ -755,8 +788,8 @@ MonoBehaviour:
   rearThreatDetectionChance: 0.18
   rearThreatReactionTime: 0.4
   rearThreatAimAngleToFire: 12
-  rearThreatMaxLookInputPerFrame: 0.04
-  rearThreatLookInputSharpness: 12
+  rearThreatMaxLookInputPerFrame: 0.09
+  rearThreatLookInputSharpness: 20
   rearThreatAimNoiseMultiplier: 0.15
   lowHealthSeekRatio: 0.45
   emergencyHealthSeekRatio: 0.35
@@ -803,22 +836,22 @@ MonoBehaviour:
   flagCarrierEvasionStrafe: 0.55
   pathRepathInterval: 0.45
   pathCornerReachDistance: 1.1
-  pathCornerSmoothingDistance: 2.1
-  pathCornerSmoothingOffset: 0.95
+  pathCornerSmoothingDistance: 1.6
+  pathCornerSmoothingOffset: 0.75
   navMeshSampleDistance: 3
-  navMeshEdgeAvoidanceDistance: 1.55
-  navMeshEdgeAvoidanceStrength: 0.44
+  navMeshEdgeAvoidanceDistance: 1.25
+  navMeshEdgeAvoidanceStrength: 0.38
   wanderPointMinDistance: 6
   wanderPointMaxDistance: 16
   wanderDestinationReachDistance: 2
-  traversalStrafeChance: 0.62
-  traversalStrafeInputMin: 0.06
-  traversalStrafeInputMax: 0.18
+  traversalStrafeChance: 0.7
+  traversalStrafeInputMin: 0.08
+  traversalStrafeInputMax: 0.22
   traversalStrafeIntervalMin: 1.2
   traversalStrafeIntervalMax: 3
   traversalStrafeDurationMin: 0.45
   traversalStrafeDurationMax: 1.25
-  traversalWallBiasChance: 0.12
+  traversalWallBiasChance: 0.22
   sprintBurstDurationMin: 1.4
   sprintBurstDurationMax: 3.2
   impatientJumpCooldownMin: 4.5
@@ -826,18 +859,18 @@ MonoBehaviour:
   turretReactionTime: 0.14
   turretFirstDetectionTimeMin: 0.25
   turretFirstDetectionTimeMax: 0.55
-  turretOpeningFireTime: 2.7
+  turretOpeningFireTime: 3
   turretFireDistance: 38
   turretAimAngleToFire: 10
-  turretAimNoiseMultiplier: 0.13
-  turretSafeDistance: 33
-  turretPreferredDistance: 25
-  turretRetreatDuration: 1.7
+  turretAimNoiseMultiplier: 0.12
+  turretSafeDistance: 32
+  turretPreferredDistance: 24
+  turretRetreatDuration: 1.6
   turretDamagePressureHitCount: 2
   turretDamagePressureWindow: 1.6
-  turretDamagePressureRetreatDuration: 1.6
-  turretDamagePressureLowHealthRatio: 0.62
-  turretPriorityBias: 11
+  turretDamagePressureRetreatDuration: 1.45
+  turretDamagePressureLowHealthRatio: 0.6
+  turretPriorityBias: 12
   turretMaxLookInputPerFrame: 0.024
   turretLookInputSharpness: 12
   turretReloadAmmoRatio: 0.18
@@ -865,7 +898,7 @@ MonoBehaviour:
   contextPauseStrafeInput: 0.18
   damageSourceLookDuration: 1.1
   damageSourceTargetDuration: 2.2
-  damageSourceReactionTime: 0.2
+  damageSourceReactionTime: 0.12
   damageSourceMaxDistance: 45
   damageSourceMaxLookInputPerFrame: 0.06
   damageSourceLookInputSharpness: 14
@@ -881,7 +914,7 @@ MonoBehaviour:
   targetLockFatigueCooldown: 2.4
   targetLockFatigueMinDistance: 12
   varyPersonalityPerMatch: 1
-  matchVariationStrength: 0.21
+  matchVariationStrength: 0.18
 --- !u!1 &1997678542574552901
 GameObject:
   m_ObjectHideFlags: 0
@@ -1116,7 +1149,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 6487fdefd669d4dbc91709a177cd4b93, type: 2}
+  - {fileID: 2100000, guid: 720149e63952b457590122b90ee86b07, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1628,6 +1661,7 @@ Canvas:
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
+  m_UseReflectionProbes: 0
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
